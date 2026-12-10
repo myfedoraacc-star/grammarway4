@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1559c9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Grammarway 4 study route</title>
 <meta name="claude:search" content="An interactive study companion for the upper-intermediate grammar book Grammarway 4, covering all twelve units without the exercises. Learners follow a colourful road map of units, read rule summaries, flip flashcards, fix common mistakes and take quick quizzes. A toolkit adds irregular verb drills, phrasal verb cards, preposition phrases and tense tables, with progress saved in the browser. Similar to a flashcard app or revision guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +23,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.dsp{font-family:var(--dsp);line-height:1.1;text-wrap:balance;margin:0}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--dash);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
@@ -165,10 +170,12 @@ html{scrollbar-color:color-mix(in srgb,var(--u) 55%,transparent) transparent;scr
 </style>
 <header class="top"><div class="wrap">
  <a class="brand" href="#home"><i>4</i><span>Grammarway route</span></a>
+ <a class="tchip" id="tchip" href="#today" hidden aria-label="Focus timer running"></a>
  <nav class="nav" aria-label="Main">
   <a href="#home" data-n="home">Route</a>
+  <a href="#today" data-n="today">Today</a>
   <a href="#topics" data-n="topics">Topics</a>
-  <a href="#review" data-n="review">Mixed review</a>
+  <a href="#notes" data-n="notes">Notes</a>
   <a href="#toolkit" data-n="toolkit">Toolkit</a>
   <a href="#history" data-n="history">History</a>
  </nav>
@@ -221,7 +228,7 @@ h2.sec{font-size:clamp(24px,3vw,32px);font-weight:900;margin:0 0 14px}
    <h1>Your road through Grammarway&nbsp;4</h1>
    <p class="lede">All 12 units as stops on one route. Each stop has the rules in short form, flashcards, the classic mistakes to avoid and a quick quiz. Exercises are left to the book.</p>
    <div class="stats" id="stats"></div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" id="cont" href="#unit-1" style="--u:var(--sign)">Start Unit 1</a><a class="btn" href="#review">Mixed review</a></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><span id="todaylink"></span><a class="btn" id="cont" href="#unit-1" style="--u:var(--sign)">Start Unit 1</a></div>
   </div>
   <div class="mapbox" id="map" aria-label="Route map of the 12 units"></div>
  </div></div>
@@ -406,11 +413,86 @@ h3.sub{font-size:18px;margin:6px 0 10px;color:var(--mute)}
   <div class="tabs scroll" role="tablist" id="tptabs"><button role="tab" aria-controls="tpbody" data-t="rules">Rules</button><button role="tab" aria-controls="tpbody" data-t="cards">Flashcards</button></div>
   <div id="tpbody" role="tabpanel" style="padding-bottom:60px"></div></div>
 </section>
+
+<style>
+/* STUDY STATION: highlights, notes, Today, bottom bar, tablet layout */
+body{font-size:calc(17px*var(--fs,1))}
+.ex{font-size:.97em}
+mark.hl{border-radius:3px;padding:0 1px;color:inherit;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hl-y{background:light-dark(#ffe27a,#7a6420)}.hl-g{background:light-dark(#b6f0c4,#2c6b3c)}.hl-p{background:light-dark(#ffc4dd,#7a2e52)}
+.hlbar{position:fixed;z-index:60;display:flex;gap:4px;padding:6px;border-radius:14px;background:var(--ink);box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.hlbar[hidden]{display:none}
+.hlbar button{min-width:44px;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--paper);font-weight:700;font-size:14px;padding:0 10px}
+.hlbar button:hover{background:color-mix(in srgb,var(--paper) 18%,transparent)}
+.hlbar i{display:block;width:22px;height:22px;border-radius:50%;margin:auto}
+#toast{position:fixed;left:50%;bottom:calc(24px + var(--bb,0px) + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:70;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.hint{font-size:14px;color:var(--mute);margin:4px 0 6px}
+.tpgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.notes{position:sticky;top:130px;padding:18px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 94%,transparent)}
+.notes h3{font-size:18px;margin:0 0 10px}.notes h3+textarea{margin-bottom:4px}
+.notes textarea{min-height:160px;padding:12px;line-height:1.5;resize:vertical}
+.nst{font-size:13px;margin:0 0 16px}
+.hli{display:flex;gap:6px;align-items:flex-start;margin:6px 0}.hli mark{flex:1;padding:2px 6px}
+.hli .x{flex:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:18px;line-height:1}
+@media(max-width:1280px){.tpgrid .rule{grid-template-columns:1fr}}
+@media(max-width:1000px){.tpgrid{grid-template-columns:1fr}.notes{position:static}}
+.ncard{padding:16px 18px;border-radius:16px;border:1px solid var(--line);border-left:6px solid var(--c);margin-bottom:12px;background:color-mix(in srgb,var(--paper) 94%,transparent)}
+.ncard a{text-decoration:none;color:var(--ink)}.ncard a small{display:block;color:var(--mute);font-size:14px}
+.ntext{white-space:pre-wrap;margin:10px 0 0}.nhl{margin-top:10px;line-height:2}
+.tdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.tdcard{padding:20px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 94%,transparent)}
+.tdcard a:not(.btn),.ncard p a,.hint a{color:var(--sign);font-weight:700;text-underline-offset:3px}
+.tdcard h3{font-size:20px;margin-bottom:8px}.tdcard p{margin:0 0 12px}
+.tdcard .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goal{display:flex;gap:18px;align-items:center}.goal svg{width:110px;height:110px;flex:none}.goal h2{font-size:34px}.goal p{margin:4px 0 0}
+.timer{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.timer span{font:900 48px/1 var(--dsp);font-variant-numeric:tabular-nums}
+.set summary{cursor:pointer;font:800 18px var(--dsp);min-height:32px}.set p{margin:14px 0 8px;font-weight:700}
+.tchip{font:800 14px var(--dsp);padding:6px 10px;border-radius:99px;background:#1d7a46;color:#fff;text-decoration:none;font-variant-numeric:tabular-nums}
+.tchip[hidden]{display:none}
+.fc[data-sw=yes] .front,.fc[data-sw=yes] .back{box-shadow:inset 0 0 0 4px var(--ok)}
+.fc[data-sw=no] .front,.fc[data-sw=no] .back{box-shadow:inset 0 0 0 4px var(--bad)}
+.fc{touch-action:pan-y}
+.kbd .sw{display:none}
+@media(hover:none){.kbd .kb{display:none}.kbd .sw{display:inline}}
+/* bottom tab bar on phones and small tablets */
+.bnav{display:none}
+@media(max-width:760px){
+ :root{--bb:64px}
+ header.top nav.nav{display:none}
+ .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:700}
+ .bnav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .bnav a[aria-current]{color:var(--sign)}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ header.top .wrap{flex-wrap:nowrap}header.top .search{order:0;flex:1 1 auto}
+ .brand span{display:none}
+ .fcnav .btn{flex:1 1 40%;min-height:52px}.fcnav .btn[data-a=prev],.fcnav .btn[data-a=next]{flex:0 0 52px}
+ .fc{height:clamp(300px,52vh,420px)}
+}
+@media(min-width:761px) and (max-width:1100px){.wrap{padding:0 28px}.fc{height:clamp(300px,40vh,420px)}}
+</style>
+<section class="view" id="v-today" hidden>
+ <div class="uhead" style="--u:#1d7a46"><div class="wrap" style="grid-template-columns:1fr"><div><h1>Today</h1><p>Your study station: what's due, what to learn next, and a timer to keep you focused.</p></div></div></div>
+ <div class="wrap band" id="tdbody"></div>
+</section>
+<section class="view" id="v-notes" hidden>
+ <div class="uhead" style="--u:#c23c9a"><div class="wrap" style="grid-template-columns:1fr"><div><h1>My notes</h1><p>Everything you've written or highlighted, topic by topic.</p></div></div></div>
+ <div class="wrap band"><div class="deckbar"><input id="nq" class="vin grow" type="search" placeholder="Search your notes" aria-label="Search your notes" style="max-width:420px"><button class="btn" id="ncopy" hidden>Copy all notes</button></div>
+ <textarea id="nexport" class="vin" rows="6" hidden aria-label="All notes as text" style="padding:10px;margin-bottom:14px"></textarea><div id="nbody"></div></div>
+</section>
 <section class="view" id="v-search" hidden>
  <div class="wrap band"><h2 class="sec" id="shead">Search</h2><div id="stopics"></div><div class="results" id="sres"></div></div>
 </section>
 </main>
 
+<nav class="bnav" aria-label="Main">
+ <a href="#home" data-n="home"><svg viewBox="0 0 24 24"><path d="M4 19c4-1 3-6 8-7s4-6 8-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>Route</a>
+ <a href="#today" data-n="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>Today</a>
+ <a href="#topics" data-n="topics"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Topics</a>
+ <a href="#notes" data-n="notes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Notes</a>
+ <a href="#toolkit" data-n="toolkit"><svg viewBox="0 0 24 24"><path d="M14 6l4 4-8 8H6v-4z"/><path d="M12 8l4 4"/></svg>Toolkit</a>
+</nav>
 <footer class="wrap" style="padding:30px max(4vw,16px) 50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)">
  Study notes based on <i>Grammarway 4</i> (Jenny Dooley &amp; Virginia Evans, Express Publishing), units 1–12 and appendices. Rule summaries and examples are rewritten for revision. Your progress is saved in this browser only.
 </footer>

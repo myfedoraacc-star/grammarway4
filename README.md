@@ -6,6 +6,25 @@ Open `index.html` in any browser. It needs no install and works offline (only th
 
 ## What's inside
 
+**Study station**
+- **Today page**: your starting point.
+  - a daily goal ring with your streak
+  - cards due for review (spaced repetition: a card you know comes back after 1, 2, 4, 8, 16 and 32 days; one you miss comes back in 10 minutes)
+  - the next topic to learn, with a few new cards
+  - a focus timer (25, 15 or 5 minutes)
+  - two settings: daily goal and text size
+- **Highlights and notes**:
+  - Select words in any rule to highlight them in yellow, green or pink, or add them to that topic's notes. Tap a highlight to remove it.
+  - Each topic has a **My notes** box that saves as you type. It sits beside the rules on tablets and desktops.
+- **Notes page**: every note and highlight, topic by topic, searchable, with **Copy all notes**. The main search also finds your notes.
+- **Phones and tablets**:
+  - a bottom tab bar on phones
+  - swipe flashcards (right = got it, left = still learning)
+  - large touch targets, and a layout that adapts to tablets
+  - installable as an app and usable offline when served over HTTPS (for example on Vercel)
+
+**Material**
+
 - **Route map**: the 12 units are stops on a winding road, and each stop fills in as you learn it.
 - **Each unit** has four tabs:
   - **Rules**: every theory point in short form, with an example.
@@ -42,6 +61,10 @@ Progress lives in the browser's `localStorage` under the key `gw4-route-v1`. Not
 | `vmiss` | irregular verbs missed in the drill |
 | `best` | best quiz score per unit and for the mixed quiz |
 | `days`, `log` | answers per day, and the last 300 answers |
+| `srs[cardId]` | spaced repetition: `b` box (0–6) and `due` time |
+| `notes["unit-section"]` | your notes for each topic |
+| `hl["unit-section-rule-d/e"]` | highlights: text `t` and colour `c` (`y`, `g`, `p`) |
+| `goal`, `fs` | daily goal and text size |
 
 ## Editing
 
@@ -52,6 +75,8 @@ The source is in `src/`:
 - `src/data1.js` to `src/data3.js`: units 1–4, 5–8 and 9–12 (rules, cards, mistakes, quiz).
 - `src/cards.js`: key flashcards for each unit as `[question, answer, example, section index]`.
 - `src/topics.js`: extra search words for each topic.
+- `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg`: installable app and offline support.
+- `vercel.json`: hosting settings for Vercel.
 - `src/lists.js`: irregular verbs, phrasal verbs, prepositions, tense tables and spelling rules.
 
 After you edit, rebuild the single file:
@@ -59,6 +84,16 @@ After you edit, rebuild the single file:
 ```sh
 python3 build.py
 ```
+
+## Deploying on Vercel
+
+The repo is a static site, so there's no build step on Vercel:
+
+1. In Vercel, choose **Add New → Project** and import `myfedoraacc-star/grammarway4`.
+2. Set **Framework Preset** to **Other**. Leave the build command empty and keep the output directory as the root.
+3. Deploy. Every push to `main` redeploys automatically.
+
+`vercel.json` makes sure the offline worker (`sw.js`) and `index.html` always update promptly, and that the manifest is served correctly. On a phone, open the site and choose **Add to Home Screen** to install it.
 
 ## Publishing with GitHub Pages
 
