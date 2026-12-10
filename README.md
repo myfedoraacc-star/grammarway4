@@ -24,6 +24,7 @@ Open `index.html` in any browser. It needs no install and works offline (only th
   - installable as an app and usable offline when served over HTTPS (for example on Vercel)
 
 **Material**
+- **Practice worksheets**: 495 original exercises covering all 83 topics, in the formats the book uses: choose the answer, complete the sentence, find the mistake, rewrite with a key word, and word formation. Answers are checked instantly with explanations. Checking ignores capitals and punctuation and accepts contractions like *don't* / *do not*. Best scores are saved, mistakes appear in **History → Exercise misses**, and each set points to the book pages for that unit's own exercises. Open them from a topic's **Practice** tab or a unit's **Practice** tab.
 - **An example sentence on every flashcard**: grammar cards, phrasal verbs, prepositions, irregular verbs and words often confused.
 
 - **Route map**: the 12 units are stops on a winding road, and each stop fills in as you learn it.
@@ -66,6 +67,7 @@ Progress lives in the browser's `localStorage` under the key `gw4-route-v1`. Not
 | `notes["unit-section"]` | your notes for each topic |
 | `hl["unit-section-rule-d/e"]` | highlights: text `t` and colour `c` (`y`, `g`, `p`) |
 | `goal`, `fs` | daily goal and text size |
+| `xbest`, `xmiss` | best practice score per topic, and how often each exercise was missed |
 
 ## Editing
 
@@ -76,6 +78,7 @@ The source is in `src/`:
 - `src/data1.js` to `src/data3.js`: units 1–4, 5–8 and 9–12 (rules, cards, mistakes, quiz).
 - `src/cards.js`: key flashcards for each unit as `[question, answer, example, section index]`.
 - `src/topics.js`: extra search words for each topic.
+- `src/ex1.js`–`src/ex3.js`: practice exercises, keyed by `"unit-section"`. Formats: `c` choose, `g` gap, `f` find the mistake, `t` rewrite with a key word, `w` word formation.
 - `src/examples.js`: example sentences for phrasal verbs, prepositions and irregular verbs.
 - `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg`: installable app and offline support.
 - `vercel.json`: hosting settings for Vercel.
@@ -103,4 +106,4 @@ In the repo's **Settings → Pages**, choose **Deploy from a branch**, then `mai
 
 ## Note on content
 
-The rule summaries and example sentences are rewritten for revision and are not copied from the book. The book itself, its scans and its exercises are not part of this repository.
+The rule summaries and example sentences are rewritten for revision and are not copied from the book. The book itself, its scans and its exercises are not part of this repository. The practice exercises are original, written to match each topic.

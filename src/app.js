@@ -8,10 +8,10 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY='gw4-route-v1';
-let S={known:{},best:{},last:1,verbs:0,hist:{},qmiss:{},vmiss:{},days:{},log:[],srs:{},notes:{},hl:{},goal:20,fs:1};
+let S={known:{},best:{},last:1,verbs:0,hist:{},qmiss:{},vmiss:{},days:{},log:[],srs:{},notes:{},hl:{},goal:20,fs:1,xbest:{},xmiss:{}};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S={...S,...r}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-['hist','qmiss','vmiss','days','srs','notes','hl'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});if(!S.goal)S.goal=20;if(!S.fs)S.fs=1;if(!Array.isArray(S.log))S.log=[];
+['hist','qmiss','vmiss','days','srs','notes','hl','xbest','xmiss'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});if(!S.goal)S.goal=20;if(!S.fs)S.fs=1;if(!Array.isArray(S.log))S.log=[];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function logEv(type,id,ok,txt){S.days[today()]=(S.days[today()]||0)+1;S.log.unshift({t:Date.now(),type,id,ok:ok?1:0,txt});if(S.log.length>300)S.log.length=300}
 // one review of a flashcard: seen, right, wrong, forgotten (was learned, now wrong)
@@ -195,6 +195,9 @@ function setTab(t){
   const tog=(i,open)=>{const f=b.querySelector('#f'+i),btn=b.querySelector(`[data-f="${i}"]`);f.hidden=!open;f.previousElementSibling.classList.toggle('struck',open);btn.textContent=open?'Hide fix':'Show fix';btn.setAttribute('aria-expanded',open)};
   b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>tog(x.dataset.f,b.querySelector('#f'+x.dataset.f).hidden));
   b.querySelector('#rall').onclick=e=>{const open=e.target.textContent.startsWith('Show');u.mistakes.forEach((_,i)=>tog(i,open));e.target.textContent=open?'Hide all fixes':'Show all fixes'};
+ }else if(t==='practice'){
+  b.innerHTML=`<p class="muted">Practice sets for every topic in this unit: original questions with instant checking. The book's own exercises for this unit are on pages ${u.pages}.</p><div class="tchips">${u.sections.map((s,i)=>{const k=u.id+'-'+i,bst=S.xbest[k];return `<a class="tchip" href="#topic-${k}" data-px="1" style="--c:${u.c}"><b>${esc(s.h)}</b><small>${exCount(k)} questions${bst!=null?` · best ${bst}%`:''}</small></a>`}).join('')}</div>`;
+  b.querySelectorAll('[data-px]').forEach(a=>a.onclick=()=>{tpTab='practice'});
  }else if(t==='quiz')Quiz(b,()=>quizFor(u),'u'+u.id,12);
 }
 function renderUnitHeadOnly(){const u=curU,pc=unitPct(u);const m=$('#uhead .meter b');if(m)m.style.width=pc+'%';const p=$('#uhead .meter+p');if(p)p.firstChild.textContent=`${pc}% of this unit's cards learned`}
@@ -299,7 +302,7 @@ function renderHistory(){
  const forgot=H.filter(([,h])=>h.f>0).sort((x,y)=>y[1].f-x[1].f||y[1].t-x[1].t);
  const qm=Object.values(S.qmiss).sort((x,y)=>y.n-x.n||y.t-x.t);
  const vm=Object.entries(S.vmiss).sort((x,y)=>y[1]-x[1]);
- const tabs=[['trouble','Often wrong',trouble.length],['forgot','Forgotten',forgot.length],['quiz','Quiz misses',qm.length],['verbs','Missed verbs',vm.length],['log','Recent activity',S.log.length],['data','Backup',null]];
+ const tabs=[['trouble','Often wrong',trouble.length],['forgot','Forgotten',forgot.length],['quiz','Quiz misses',qm.length],['verbs','Missed verbs',vm.length],['ex','Exercise misses',Object.values(S.xmiss).reduce((n,o)=>n+Object.keys(o).length,0)],['log','Recent activity',S.log.length],['data','Backup',null]];
  const row=([id,h])=>{const c=CM.get(id);return `<div class="hrow" style="--c:${c.u&&c.u.c||'#2f62d6'}"><span class="dot"></span><div><b>${esc(c.q)}</b><small>${c.u&&c.u.id?`Unit ${c.u.id} · `:''}${esc(c.tag)}</small></div><span class="hn"><em class="bad">${h.n}✗</em> <em class="okk">${h.y}✓</em>${h.f?` <em>${h.f}↺</em>`:''}<small>${ago(h.t)}</small></span></div>`};
  const empty=t=>`<div class="done"><p class="muted" style="margin:0">${t}</p></div>`;
  let body='';
@@ -307,13 +310,16 @@ function renderHistory(){
  else if(hTab==='forgot')body=forgot.length?`<p><button class="btn pri" data-prac="forgot">Practise forgotten cards</button></p>`+forgot.map(row).join(''):empty('Nothing forgotten. A card shows up here when you had learned it and later marked it “Still learning”.');
  else if(hTab==='quiz')body=qm.length?qm.map(m=>{const u=UNITS[m.u-1];return `<div class="hrow" style="--c:${u.c}"><span class="dot"></span><div><b>${esc(m.q)}</b><small>Unit ${m.u} · you chose <s>${esc(m.picked)}</s> → <span class="right">${esc(m.right)}</span></small><small>${esc(m.why)}</small></div><span class="hn"><em class="bad">${m.n}✗</em>${m.c?` <em class="okk">${m.c}✓ since</em>`:''}<small>${ago(m.t)}</small></span></div>`}).join(''):empty('No quiz mistakes recorded yet.');
  else if(hTab==='verbs')body=vm.length?`<p><a class="btn pri" href="#toolkit-verbs" id="gov">Drill missed verbs</a></p>`+vm.map(([v,n])=>{const r=IRREG.find(x=>x[0]===v)||[v,'',''];return `<div class="hrow" style="--c:#d5392a"><span class="dot"></span><div><b>${esc(r.join(' – '))}</b></div><span class="hn"><em class="bad">${n}✗</em></span></div>`}).join(''):empty('No missed verbs yet. Try the typing drill in the Toolkit.');
- else if(hTab==='log')body=S.log.length?S.log.slice(0,60).map(l=>`<div class="hrow" style="--c:${l.ok?'var(--ok)':'var(--bad)'}"><span class="dot"></span><div><b>${esc(l.txt||l.id)}</b><small>${{card:'Flashcard',quiz:'Quiz',verb:'Verb drill'}[l.type]||l.type} · ${l.ok?'right':'wrong'}</small></div><span class="hn"><small>${ago(l.t)}</small></span></div>`).join(''):empty('Your activity will appear here.');
+ else if(hTab==='ex'){const rows=Object.entries(S.xmiss).flatMap(([k,o])=>Object.entries(o).map(([i,n])=>({k,i:+i,n,x:((window.EX||{})[k]||[])[+i]}))).filter(r=>r.x).sort((a,b)=>b.n-a.n);
+  body=rows.length?rows.map(r=>{const t=topicName(r.k);return `<div class="hrow" style="--c:${t.u.c}"><span class="dot"></span><div><b>${esc(r.x[0]==='t'?r.x[3]:r.x[1])}</b><small>Unit ${t.u.id} · ${esc(t.h)} · <a href="#topic-${r.k}" data-px="1">practise again</a></small></div><span class="hn"><em class="bad">${r.n}✗</em></span></div>`}).join(''):empty('No exercise mistakes recorded yet. Try the Practice tab on any topic.')}
+ else if(hTab==='log')body=S.log.length?S.log.slice(0,60).map(l=>`<div class="hrow" style="--c:${l.ok?'var(--ok)':'var(--bad)'}"><span class="dot"></span><div><b>${esc(l.txt||l.id)}</b><small>${{card:'Flashcard',quiz:'Quiz',verb:'Verb drill',ex:'Exercise'}[l.type]||l.type} · ${l.ok?'right':'wrong'}</small></div><span class="hn"><small>${ago(l.t)}</small></span></div>`).join(''):empty('Your activity will appear here.');
  else body=`<p>Your history lives in this browser only. Copy it to keep a backup or move it to another device, then paste it back here.</p>
   <div class="fcnav" style="justify-content:flex-start"><button class="btn pri" id="hcopy">Copy my data</button><button class="btn" id="himp">Restore from pasted data</button><button class="btn bad" id="hreset">Reset all progress</button></div>
   <textarea id="hta" class="vin" rows="6" style="min-height:140px;padding:10px;font:13px/1.4 ui-monospace,monospace" aria-label="Backup data" placeholder="Paste a backup here, then press Restore"></textarea><p id="hmsg" role="status" class="muted"></p>`;
  $('#hbody').innerHTML=`<div class="hstats"><div><b>${rev}</b>card reviews</div><div><b>${H.length}</b>cards seen</div><div><b>${rev?Math.round(ys/rev*100):0}%</b>answered right</div><div><b>${streak}</b>day streak</div></div>
   <div class="spark" role="img" aria-label="Activity over the last 14 days">${days.map(([k,n,w])=>`<div title="${k}: ${n} answers"><i style="height:${Math.max(3,n/mx*100)}%;${n?'':'opacity:.25'}"></i><small>${w}</small></div>`).join('')}</div>
   <div class="tabs scroll" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" data-h="${k}" aria-controls="hlist" aria-selected="${k===hTab}">${l}${n!=null?` <span class="cnt">${n}</span>`:''}</button>`).join('')}</div><div id="hlist">${body}</div>`;
+ $$('#hbody [data-px]').forEach(x=>x.onclick=()=>{tpTab='practice'});
  $$('#hbody [data-h]').forEach(b=>b.onclick=()=>{hTab=b.dataset.h;renderHistory()});
  $$('#hbody [data-prac]').forEach(b=>b.onclick=()=>{const k=b.dataset.prac,ids=(k==='trouble'?trouble:forgot).map(x=>x[0]);const host=$('#hlist');host.style.setProperty('--u','#2f62d6');
   host.innerHTML='<p><button class="btn" id="hback">← Back to the list</button></p><div id="hp"></div>';host.querySelector('#hback').onclick=renderHistory;activePlayer=Player(host.querySelector('#hp'),()=>ids.map(id=>CM.get(id)),{showUnit:true})});
@@ -326,6 +332,59 @@ function renderHistory(){
    S={known:{},best:{},last:1,verbs:0,hist:{},qmiss:{},vmiss:{},days:{},log:[]};save();msg('All progress erased.');setTimeout(renderHistory,600)}}
 }
 
+
+
+/* ---------- practice worksheets (original exercises in src/ex*.js) ---------- */
+const CONTR=[["won't","will not"],["can't","cannot"],["shan't","shall not"],["n't"," not"],["'ll"," will"],["'m"," am"],["'re"," are"],["'ve"," have"],["can not","cannot"]];
+function norm(s){s=String(s||'').toLowerCase().replace(/[’‘`´]/g,"'").replace(/[“”]/g,'"').replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim();CONTR.forEach(([a,b])=>{s=s.split(a).join(b)});return s.replace(/\s+/g,' ').trim()}
+const accepts=(val,ans)=>ans.split('|').some(x=>norm(x)===norm(val));
+const blankHTML=(txt,inner)=>esc(txt).replace('___',inner);
+const bare=w=>w.replace(/[.,!?;:"“”]/g,'');
+function spanOf(x){const tk=x[1].split(' ').map(bare),wt=x[2].split(' ').map(bare);for(let j=0;j<=tk.length-wt.length;j++){if(wt.every((w,k)=>tk[j+k]===w))return[j,j+wt.length]}return null}
+function Practice(host,key){
+ const items=(window.EX||{})[key]||[];const[uid]=key.split('-').map(Number);const u=UNITS[uid-1];
+ let st=items.map(()=>({v:null})),checked=false;
+ function render(){
+  const best=S.xbest[key];
+  host.innerHTML=`<div class="ws" style="--u:${u.c}"><div class="wshead"><p class="muted">${items.length} questions · answer them all, then press <b>Check answers</b>.${best!=null?` Best score: <b>${best}%</b>.`:''}</p></div>
+   <ol class="wsl">${items.map((x,i)=>item(x,i)).join('')}</ol>
+   <div class="wsbar"><button class="btn pri" id="wschk">${checked?'Try again':'Check answers'}</button><span id="wsres" role="status"></span></div>
+   <p class="book muted">These are original practice questions. For the book's own exercises on this grammar, see Unit ${u.id}, pages ${u.pages}.</p></div>`;
+  bind();
+  if(checked)mark();
+ }
+ function item(x,i){const t=x[0],s=st[i];let body='',lab='';
+  if(t==='c'){lab='Choose the correct answer.';body=`<p class="wsq">${blankHTML(x[1],'<span class="gap">'+(s.v!=null?esc(x[2].split('|')[s.v]):'_____')+'</span>')}</p><div class="wso" role="radiogroup">${x[2].split('|').map((o,j)=>`<button class="wsopt" role="radio" aria-checked="${s.v===j}" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`}
+  else if(t==='g'){lab='Complete the sentence.';body=`<p class="wsq">${blankHTML(x[1],`<input class="wsin" data-i="${i}" aria-label="Answer ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(s.v||'')}">`)}</p>`}
+  else if(t==='w'){lab='Use the word in capitals to form a word that fits.';body=`<p class="wsq">${blankHTML(x[1],`<input class="wsin" data-i="${i}" aria-label="Answer ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(s.v||'')}">`)} <span class="kw">${esc(x[2])}</span></p>`}
+  else if(t==='t'){lab='Complete the second sentence so it means the same. Use the word given.';body=`<p class="wsq">${esc(x[1])}</p><p class="wsq"><span class="kw">${esc(x[2])}</span> ${blankHTML(x[3],`<input class="wsin wide" data-i="${i}" aria-label="Answer ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(s.v||'')}">`)}</p>`}
+  else if(t==='f'){lab='Tap the word that is wrong.';const tk=x[1].split(' ');body=`<p class="wsq wstok">${tk.map((w,j)=>`<button class="tok" data-i="${i}" data-j="${j}" aria-pressed="${s.v===j}">${esc(w)}</button>`).join(' ')}</p>`}
+  return `<li class="wsi" id="wsi${i}"><span class="wsl-lab">${lab}</span>${body}<div class="wsfb" id="fb${i}"></div></li>`}
+ function bind(){
+  host.querySelectorAll('.wsopt').forEach(b=>b.onclick=()=>{if(checked)return;st[+b.dataset.i].v=+b.dataset.j;const li=b.closest('.wsi');const x=items[+b.dataset.i];li.querySelector('.gap').textContent=x[2].split('|')[+b.dataset.j];li.querySelectorAll('.wsopt').forEach(o=>o.setAttribute('aria-checked',o===b))});
+  host.querySelectorAll('.wsin').forEach(inp=>{inp.oninput=()=>{st[+inp.dataset.i].v=inp.value;inp.style.width=Math.max(inp.classList.contains('wide')?14:7,inp.value.length+2)+'ch'};inp.oninput();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const all=[...host.querySelectorAll('.wsin')];const n=all[all.indexOf(inp)+1];n?n.focus():host.querySelector('#wschk').focus()}}});
+  host.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{if(checked)return;st[+b.dataset.i].v=+b.dataset.j;b.parentElement.querySelectorAll('.tok').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+  host.querySelector('#wschk').onclick=()=>{if(checked){checked=false;st=items.map(()=>({v:null}));render();host.querySelector('.wsi').scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});return}checked=true;score();render()};
+ }
+ function right(x,s){const t=x[0];if(s.v==null||s.v==='')return false;
+  if(t==='c')return s.v===x[3];
+  if(t==='g')return accepts(s.v,x[2]);if(t==='w')return accepts(s.v,x[3]);if(t==='t')return accepts(s.v,x[4]);
+  if(t==='f'){const sp=spanOf(x);return!!sp&&s.v>=sp[0]&&s.v<sp[1]}}
+ function answerText(x){const t=x[0];if(t==='c')return x[2].split('|')[x[3]];if(t==='g')return x[2].split('|').filter(Boolean)[0]||'(leave it out)';if(t==='w')return x[3].split('|')[0];if(t==='t')return x[4].split('|')[0];if(t==='f')return x[3]==='—'?`“${x[2]}” is wrong`:`“${x[2]}” → ${x[3].split('|')[0]}`}
+ function score(){let ok=0;items.forEach((x,i)=>{const r=right(x,st[i]);if(r)ok++;const mk=S.xmiss[key]||(S.xmiss[key]={});if(!r)mk[i]=(mk[i]||0)+1;
+  logEv('ex',key+'#'+i,r,x[0]==='t'?x[3]:x[1])});
+  const pct=Math.round(ok/items.length*100);if(pct>(S.xbest[key]||0)||S.xbest[key]==null)S.xbest[key]=Math.max(pct,S.xbest[key]||0);save();host._score=[ok,items.length,pct]}
+ function mark(){const[ok,n,pct]=host._score||[0,items.length,0];
+  items.forEach((x,i)=>{const r=right(x,st[i]),li=host.querySelector('#wsi'+i);li.classList.add(r?'ok':'no');
+   li.querySelectorAll('input,button.wsopt,button.tok').forEach(e=>e.disabled=true);
+   if(x[0]==='c')li.querySelectorAll('.wsopt').forEach((o,j)=>{if(j===x[3])o.classList.add('y');else if(j===st[i].v)o.classList.add('n')});
+   if(x[0]==='f'){const sp=spanOf(x);if(sp)li.querySelectorAll('.tok').forEach((b,bj)=>{if(bj>=sp[0]&&bj<sp[1])b.classList.add('y');else if(bj===st[i].v)b.classList.add('n')})}
+   li.querySelector('.wsfb').innerHTML=`<b>${r?'Correct.':'Answer: '+esc(answerText(x))+'.'}</b> ${esc(x[x.length-1])}`});
+  host.querySelector('#wsres').innerHTML=`<b>${ok} / ${n}</b> · ${pct>=90?'Excellent!':pct>=70?'Good work.':'Have another look at the rules, then try again.'}`;
+  host.querySelector('#wsres').scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'})}
+ render();
+}
+const exCount=k=>((window.EX||{})[k]||[]).length;
 
 /* ---------- topics ---------- */
 const TOPICS=[];UNITS.forEach(u=>u.sections.forEach((s,i)=>TOPICS.push({u,i,h:s.h,words:((window.TOPIC_WORDS||{})[u.id+'|'+s.h]||'')+' '+s.h,href:`topic-${u.id}-${i}`})));
@@ -350,10 +409,12 @@ function renderTopic(uid,si){
  $('#tphead').innerHTML=`<div class="wrap"><div><p style="margin:0 0 6px;opacity:.9">Topic · <a href="#unit-${u.id}" style="color:#fff">Unit ${u.id}: ${esc(u.title)}</a></p><h1>${esc(s.h)}</h1><p>${s.rules.length} rules · ${d.length} flashcards · ${kn} learned</p></div></div>`;
  addPat($('#tphead'),uid*31+si*7,.24);
  $('#tpsib').innerHTML=sib;
+ {const pb=$('#tptabs [data-t=practice]');if(pb)pb.innerHTML=`Practice <span class="cnt">${exCount(uid+'-'+si)}</span>`}
  $$('#tptabs button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.t===tpTab);x.onclick=()=>{tpTab=x.dataset.t;renderTopic(uid,si)}});
  const b=$('#tpbody');activePlayer=null;
  if(tpTab==='rules'){b.innerHTML=`<div class="tpgrid"><div><p class="hint">Tip: select any words in a rule to highlight them or add them to your notes.</p>${s.rules.map((r,ri)=>ruleHTML(uid,si,ri,r)).join('')}<p style="margin-top:24px"><button class="btn pri" id="tpgo">Practise these ${d.length} flashcards</button></p></div><aside class="notes" id="notes" aria-label="My notes"></aside></div>`;notesPanel(uid,si);
   b.querySelector('#tpgo').onclick=()=>{tpTab='cards';renderTopic(uid,si);window.scrollTo({top:0})}}
+ else if(tpTab==='practice')Practice(b,uid+'-'+si);
  else activePlayer=Player(b,()=>d,{showUnit:false,onChange:()=>{}});
 }
 
@@ -420,10 +481,11 @@ function renderToday(){
   <section class="tdcard goal"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="55" cy="55" r="${R}" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 55 55)"/></svg>
    <div><h2>${done} / ${goal}</h2><p>answers today${pct>=1?' · goal reached':''}</p><p class="muted">${streak} day streak</p></div></section>
   <section class="tdcard"><h3>Review</h3><p>${due.length?`<b>${due.length}</b> card${due.length>1?'s are':' is'} due. Reviewing at the right time is what makes things stick.`:'Nothing is due. Cards you learn come back here after 1, 2, 4, 8… days.'}</p>${due.length?`<button class="btn pri" id="tddue">Review ${due.length} due card${due.length>1?'s':''}</button>`:''}${tr?`<p style="margin-top:10px"><a href="#history">${tr} card${tr>1?'s':''} you often get wrong</a></p>`:''}</section>
-  <section class="tdcard"><h3>Learn next</h3>${nt?`<p><a href="#topic-${nt.u.id}-${nt.i}"><b>${esc(nt.u.sections[nt.i].h)}</b></a><br><span class="muted">Unit ${nt.u.id} · ${nt.left} new cards</span></p><div class="row"><a class="btn pri" href="#topic-${nt.u.id}-${nt.i}">Read the rules</a><button class="btn" id="tdnew">Learn ${Math.min(10,nt.left)} new cards</button></div>`:'<p>You have seen every card. Keep reviewing what is due.</p>'}<p style="margin-top:10px"><a href="#review">Mixed review across units</a></p></section>
+  <section class="tdcard"><h3>Learn next</h3>${nt?`<p><a href="#topic-${nt.u.id}-${nt.i}"><b>${esc(nt.u.sections[nt.i].h)}</b></a><br><span class="muted">Unit ${nt.u.id} · ${nt.left} new cards</span></p><div class="row"><a class="btn pri" href="#topic-${nt.u.id}-${nt.i}">Read the rules</a><button class="btn" id="tdnew">Learn ${Math.min(10,nt.left)} new cards</button></div>`:'<p>You have seen every card. Keep reviewing what is due.</p>'}${nt?`<p style="margin-top:10px"><a href="#topic-${nt.u.id}-${nt.i}" id="tdprac">Practise this topic (${exCount(nt.u.id+'-'+nt.i)} questions)</a></p>`:''}<p style="margin-top:6px"><a href="#review">Mixed review across units</a></p></section>
   <section class="tdcard"><h3>Focus timer</h3><div class="timer"><span id="tmv" aria-live="off">${fmt(timer.left)}</span><small id="tmm">${timer.mode}</small></div><div class="row"><button class="btn pri" id="tmgo">${timer.run?'Pause':'Start'}</button><button class="btn" id="tmrs">Reset</button><div class="seg" role="group" aria-label="Timer length">${[[25,'25 min'],[15,'15 min'],[5,'Break']].map(([m,l])=>`<button data-tm="${m}" aria-pressed="${timer.len===m*60}">${l}</button>`).join('')}</div></div></section>
   <details class="tdcard set"><summary>Settings</summary><p>Daily goal (answers)</p><div class="seg" role="group">${[10,20,40,60].map(g=>`<button data-goal="${g}" aria-pressed="${S.goal===g}">${g}</button>`).join('')}</div><p>Text size</p><div class="seg" role="group">${[[1,'Normal'],[1.12,'Large'],[1.25,'Larger']].map(([v,l])=>`<button data-fs="${v}" aria-pressed="${S.fs===v}">${l}</button>`).join('')}</div><p class="muted" style="font-size:14px">Backup and reset are in <a href="#history">History</a>.</p></details>
  </div>`;
+ const tp=$('#tdprac');if(tp)tp.onclick=()=>{tpTab='practice'};
  const dd=$('#tddue');if(dd)dd.onclick=()=>{tdSession='due';renderToday()};
  const tn=$('#tdnew');if(tn)tn.onclick=()=>{const ids=deck(nt.u).filter(c=>c.s===nt.i&&!S.hist[c.id]).slice(0,10).map(c=>c.id);tdSession={ids,seen:new Set()};renderToday()};
  $$('#tdbody [data-goal]').forEach(x=>x.onclick=()=>{S.goal=+x.dataset.goal;save();renderToday()});

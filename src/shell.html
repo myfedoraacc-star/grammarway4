@@ -150,6 +150,33 @@ html{scrollbar-color:color-mix(in srgb,var(--u) 55%,transparent) transparent;scr
  .rsec h2{flex-wrap:wrap}.rsec h2 .study{margin-left:0}
 }
 </style>
+<style>
+/* PRACTICE worksheets */
+.wsl{list-style:none;counter-reset:q;padding:0;margin:0}
+.wsi{counter-increment:q;position:relative;padding:18px 0 18px 46px;border-top:1px dashed color-mix(in srgb,var(--u) 30%,var(--line))}
+.wsi::before{content:counter(q);position:absolute;left:0;top:18px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--u) 14%,var(--paper));color:var(--u);font:800 15px var(--dsp)}
+.wsi.ok::before{background:var(--ok);color:#fff;content:"✓"}.wsi.no::before{background:var(--bad);color:#fff;content:"✗"}
+.wsl-lab{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.wsq{margin:4px 0;font-size:1.05em;line-height:1.9}
+.gap{display:inline-block;min-width:4ch;padding:0 6px;border-bottom:2px solid var(--u);font-weight:700;color:var(--u)}
+.wso{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.wsopt{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:700}
+.wsopt[aria-checked=true]{border-color:var(--u);background:color-mix(in srgb,var(--u) 12%,var(--paper))}
+.wsopt.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--paper))}.wsopt.n{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--paper));text-decoration:line-through}
+.wsin{width:7ch;min-width:7ch;max-width:100%;min-height:40px;padding:0 8px;margin:0 2px;border:0;border-bottom:2px solid var(--u);border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--u) 7%,transparent);font-size:16px;font-weight:700;color:var(--ink)}
+.wsin.wide{width:14ch}
+.wsi.ok .wsin{border-color:var(--ok)}.wsi.no .wsin{border-color:var(--bad)}
+.kw{display:inline-block;padding:1px 8px;border-radius:6px;background:var(--ink);color:var(--paper);font:800 13px var(--dsp);letter-spacing:.04em;vertical-align:middle}
+.wstok{display:flex;flex-wrap:wrap;gap:6px}
+.tok{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:16px}
+.tok[aria-pressed=true]{border-color:var(--u);background:color-mix(in srgb,var(--u) 14%,var(--paper));font-weight:700}
+.tok.y{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--paper))}.tok.n{border-color:var(--bad);text-decoration:line-through}
+.wsfb{margin-top:8px;font-size:15px}.wsfb:empty{display:none}
+.wsi.ok .wsfb b{color:var(--ok)}.wsi.no .wsfb b{color:var(--bad)}
+.wsbar{position:sticky;bottom:calc(var(--bb,0px) + env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 0;margin-top:6px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:4}
+.book{font-size:14px;margin-top:18px}
+@media(max-width:600px){.wsi{padding-left:40px}.wsi::before{width:28px;height:28px}}
+</style>
 </head>
 <body>
 <div class="roadbar" aria-hidden="true"><i></i><b></b></div>
@@ -273,6 +300,7 @@ h2.sec{font-size:clamp(24px,3vw,32px);font-weight:900;margin:0 0 14px}
    <button role="tab" aria-controls="tabbody" data-t="rules">Rules</button>
    <button role="tab" aria-controls="tabbody" data-t="cards">Flashcards</button>
    <button role="tab" aria-controls="tabbody" data-t="mist">Common mistakes</button>
+   <button role="tab" aria-controls="tabbody" data-t="practice">Practice</button>
    <button role="tab" aria-controls="tabbody" data-t="quiz">Quiz</button>
   </div>
   <div id="tabbody" role="tabpanel" style="padding-bottom:60px"></div>
@@ -415,7 +443,7 @@ h3.sub{font-size:18px;margin:6px 0 10px;color:var(--mute)}
 <section class="view" id="v-topic" hidden>
  <div class="uhead" id="tphead"></div>
  <div class="wrap"><nav class="tpsib scroll" id="tpsib" aria-label="Other topics in this unit"></nav>
-  <div class="tabs scroll" role="tablist" id="tptabs"><button role="tab" aria-controls="tpbody" data-t="rules">Rules</button><button role="tab" aria-controls="tpbody" data-t="cards">Flashcards</button></div>
+  <div class="tabs scroll" role="tablist" id="tptabs"><button role="tab" aria-controls="tpbody" data-t="rules">Rules</button><button role="tab" aria-controls="tpbody" data-t="cards">Flashcards</button><button role="tab" aria-controls="tpbody" data-t="practice">Practice</button></div>
   <div id="tpbody" role="tabpanel" style="padding-bottom:60px"></div></div>
 </section>
 
