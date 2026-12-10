@@ -24,6 +24,7 @@ Open `index.html` in any browser. It needs no install and works offline (only th
   - installable as an app and usable offline when served over HTTPS (for example on Vercel)
 
 **Material**
+- **An example sentence on every flashcard**: grammar cards, phrasal verbs, prepositions, irregular verbs and words often confused.
 
 - **Route map**: the 12 units are stops on a winding road, and each stop fills in as you learn it.
 - **Each unit** has four tabs:
@@ -75,6 +76,7 @@ The source is in `src/`:
 - `src/data1.js` to `src/data3.js`: units 1–4, 5–8 and 9–12 (rules, cards, mistakes, quiz).
 - `src/cards.js`: key flashcards for each unit as `[question, answer, example, section index]`.
 - `src/topics.js`: extra search words for each topic.
+- `src/examples.js`: example sentences for phrasal verbs, prepositions and irregular verbs.
 - `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg`: installable app and offline support.
 - `vercel.json`: hosting settings for Vercel.
 - `src/lists.js`: irregular verbs, phrasal verbs, prepositions, tense tables and spelling rules.

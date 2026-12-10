@@ -353,6 +353,11 @@ th{font-size:14px;color:var(--mute)}
 .pchip .p.hid{background:var(--u);color:transparent;border-radius:5px;padding:0 4px}
 .pv{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
 .pv b{font-family:var(--dsp);font-size:18px}
+.pvex{display:block;font-style:italic;color:var(--mute);font-family:Georgia,serif;font-size:.95em;margin-top:2px}
+.vex{font-style:italic;color:var(--mute);font-family:Georgia,serif;font-size:.95em}
+.pex{min-height:1.6em;margin:10px 0 0;padding:8px 12px;border-left:4px solid var(--u);background:color-mix(in srgb,var(--u) 8%,transparent);border-radius:0 8px 8px 0;font-family:Georgia,serif;font-style:italic}.pex:empty{display:none}
+.pchip.on{border-color:var(--u);box-shadow:0 0 0 2px color-mix(in srgb,var(--u) 30%,transparent)}
+.back .a b{font-family:var(--dsp);font-size:1.15em}
 .results a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .results a small{display:block;color:var(--mute)}
 mark{background:#ffe27a;color:#18213a;border-radius:3px}
@@ -2041,6 +2046,278 @@ window.TOOL_TOPICS = [
  ["Spelling rules","spelling -ing -ed plural","toolkit-spelling"]
 ];
 
+// Example sentences for vocabulary: phrasal verbs, prepositions, irregular verbs.
+window.PV_EX = {
+"be after":"The police are after the man who stole the car.",
+"be against":"Most parents are against the new school hours.",
+"be in for":"Look at the sky — we're in for a storm.",
+"be off":"I'm off coffee at the moment. / Sam is off school with a cold.",
+"be on":"What's on at the cinema tonight?",
+"be out of":"Sorry, we're out of milk.",
+"be over":"The match was over by nine o'clock.",
+"be up":"Are you still up? It's midnight! / What's up? You look worried.",
+"break down":"Our car broke down on the motorway. / She broke down in tears.",
+"break into":"Thieves broke into the shop last night.",
+"break out":"A fire broke out in the kitchen.",
+"break up":"They broke up after five years. / School breaks up next Friday.",
+"bring about":"The internet brought about huge changes in how we work.",
+"bring forward":"The meeting has been brought forward to Monday.",
+"bring on":"Stress can bring on headaches.",
+"bring out":"The band is bringing out a new album in May.",
+"bring round":"The nurse brought him round with some cold water.",
+"bring up":"She was brought up by her grandparents. / Don't bring up money at dinner.",
+"call back":"I'm busy now — can I call you back later?",
+"call for":"This situation calls for patience. / I'll call for you at seven.",
+"call off":"The match was called off because of the rain.",
+"call out":"Someone called out my name from across the street.",
+"carry off":"It was a difficult speech, but she carried it off brilliantly.",
+"carry on":"Carry on with your work — I'll be back soon.",
+"carry out":"The scientists carried out several experiments.",
+"come across":"I came across some old photos while I was tidying up.",
+"come along":"Come along, we'll be late! / How's your project coming along?",
+"come by":"Good jobs are hard to come by these days.",
+"come down with":"I think I'm coming down with the flu.",
+"come into":"He came into a fortune when his uncle died.",
+"come off":"The plan didn't come off. / A button has come off my coat.",
+"come out":"Her new book comes out next week.",
+"come round":"Come round for coffee on Sunday. / He fainted but soon came round.",
+"come up":"Your name came up in the meeting.",
+"come up against":"We came up against a lot of problems.",
+"come up with":"She came up with a brilliant idea.",
+"cut down (on)":"I'm trying to cut down on sugar.",
+"cut in":"Sorry to cut in, but can I add something?",
+"cut off":"We were cut off in the middle of our phone call.",
+"cut out":"Cut out the article and keep it. / I've cut out fried food.",
+"do up":"Do up your coat — it's cold. / They're doing up an old farmhouse.",
+"do with":"I could do with a cup of tea.",
+"do without":"We can't do without the internet at work.",
+"draw in":"The days are drawing in now that it's autumn.",
+"draw up":"The lawyer drew up a new contract. / A taxi drew up outside.",
+"fall apart":"My old shoes are falling apart.",
+"fall back on":"If the plan fails, we can fall back on our savings.",
+"fall behind":"I fell behind with my homework when I was ill.",
+"fall for":"Don't fall for that old trick! / He fell for her at first sight.",
+"fall out (with)":"She fell out with her best friend over a boy.",
+"fall through":"Our holiday plans fell through at the last minute.",
+"get across":"He found it hard to get his ideas across.",
+"get along/on with":"I get on well with my colleagues.",
+"get at":"What are you getting at? Say it clearly.",
+"get away with":"He cheated in the test and got away with it.",
+"get by":"I get by on a small salary.",
+"get down to":"Let's get down to work.",
+"get over":"It took her months to get over the illness.",
+"get round to":"I finally got round to fixing the shelf.",
+"get through":"I tried calling, but I couldn't get through. / She got through a hard year.",
+"give away":"Don't give away the ending! / They're giving away free tickets.",
+"give in":"After hours of arguing, he gave in. / Give in your essays on Friday.",
+"give off":"The heater gives off a strange smell.",
+"give out":"The teacher gave out the test papers. / My energy gave out at the end.",
+"give up":"He gave up smoking last year.",
+"go ahead":"“Can I ask a question?” “Go ahead.”",
+"go back on":"You promised! You can't go back on your word.",
+"go by":"Time goes by so quickly in summer.",
+"go down":"Prices have gone down this month. / The sun went down at eight.",
+"go in for":"She's going in for a photography competition.",
+"go into":"The report goes into the problem in detail.",
+"go off":"The alarm went off at six. / This milk has gone off.",
+"go on":"What's going on here? / Please go on with your story.",
+"go out":"The lights went out during the storm.",
+"go over":"Let's go over the answers together.",
+"go through":"She went through a difficult time after the move.",
+"hold back":"He held back his tears.",
+"hold on":"Hold on a minute — I'll get a pen.",
+"hold out":"Our water won't hold out for much longer.",
+"hold up":"Sorry I'm late — I was held up in traffic.",
+"keep off":"Please keep off the grass.",
+"keep on":"She kept on asking the same question.",
+"keep out of":"Keep out of trouble while I'm away.",
+"keep up with":"I walk fast — can you keep up with me?",
+"let down":"I'm counting on you. Don't let me down.",
+"let off":"The teacher let him off with a warning. / They let off fireworks.",
+"let out":"These trousers need letting out. / Let the dog out, please.",
+"look after":"Can you look after my cat this weekend?",
+"look down on":"He looks down on people who didn't go to university.",
+"look forward to":"I'm looking forward to the holidays.",
+"look into":"The manager promised to look into my complaint.",
+"look out (for)":"Look out! There's a car coming. / Look out for my sister at the party.",
+"look through":"I looked through the newspaper on the train.",
+"look up":"Look up the word in a dictionary.",
+"look up to":"Young players look up to her.",
+"make for":"When it started raining, we made for the nearest café.",
+"make off":"The thief made off with my bag.",
+"make out":"I can't make out what this sign says.",
+"make up":"He made up an excuse. / They argued but made up the next day.",
+"make up for":"He bought her flowers to make up for being late.",
+"pass away":"His grandfather passed away last year.",
+"pass off as":"He tried to pass himself off as a doctor.",
+"pass out":"It was so hot that she passed out.",
+"pay back":"I'll pay you back on Friday.",
+"pull down":"They pulled down the old cinema to build flats.",
+"pull through":"The doctors think he'll pull through.",
+"pull up":"A police car pulled up beside us.",
+"put aside":"I put aside a little money every month.",
+"put down":"Put your name down on the list. / Stop putting yourself down.",
+"put down to":"She put her success down to hard work.",
+"put off":"We've put off the party until next week.",
+"put on":"Put on your coat. / I've put on two kilos.",
+"put out":"Firefighters put out the fire quickly.",
+"put through":"Hold on, I'll put you through to the manager.",
+"put up":"Can you put me up for a night? / They've put up the prices.",
+"put up with":"I can't put up with this noise any longer.",
+"run across":"I ran across an old classmate at the airport.",
+"run away":"The boy ran away from home.",
+"run down":"He's always running down his colleagues. / She was run down by a bus.",
+"run into":"I ran into Tom at the supermarket. / The car ran into a wall.",
+"run out of":"We've run out of bread.",
+"run over":"Their cat was run over by a car.",
+"see off":"We went to the airport to see her off.",
+"see through":"I saw through his lies immediately.",
+"set off/out":"We set off early to avoid the traffic.",
+"set up":"She set up her own company at 25.",
+"stand by":"I'll stand by you whatever happens.",
+"stand for":"UN stands for United Nations. / I won't stand for rudeness.",
+"stand out":"Her red coat stood out in the crowd.",
+"take after":"He takes after his father — they're both very calm.",
+"take in":"Don't be taken in by his charm. / It was a lot to take in.",
+"take off":"The plane took off on time. / Take off your shoes, please.",
+"take on":"The company is taking on new staff.",
+"take over":"A bigger firm took over the business.",
+"take up":"He took up chess last year. / This sofa takes up too much space.",
+"turn away":"The club was full, so they turned us away.",
+"turn down":"She turned down the job offer. / Turn down the music!",
+"turn into":"The caterpillar turned into a butterfly.",
+"turn off/on":"Turn off the lights when you leave.",
+"turn out":"The film turned out to be really good.",
+"turn up":"He turned up an hour late. / Turn up the volume.",
+"wear out":"These shoes are worn out. / The long trip wore me out.",
+"work out":"I can't work out the answer. / She works out at the gym every day."
+};
+
+window.PREP_EX = {
+"accuse sb of":"She accused him of lying.",
+"agree with sb / to sth":"I agree with you. / They agreed to the plan.",
+"apologise for":"He apologised for the delay.",
+"approve of":"My parents don't approve of my new haircut.",
+"believe in":"Do you believe in ghosts?",
+"belong to":"This bag belongs to Maria.",
+"blame sb for":"Don't blame me for the mess!",
+"complain about":"Guests complained about the noise.",
+"concentrate on":"I can't concentrate on my work.",
+"consist of":"The team consists of five players.",
+"depend on":"It depends on the weather.",
+"insist on":"He insisted on paying for dinner.",
+"object to":"I object to being treated like a child.",
+"prevent sb from":"The rain prevented us from going out.",
+"rely on":"You can always rely on her.",
+"succeed in":"She succeeded in passing the exam.",
+"suffer from":"He suffers from hay fever.",
+"worry about":"Don't worry about the test.",
+"afraid of":"My brother is afraid of spiders.",
+"angry with sb / about sth":"She's angry with me about the broken vase.",
+"aware of":"Are you aware of the risks?",
+"bad at":"I'm bad at remembering names.",
+"capable of":"He's capable of much better work.",
+"different from":"This city is very different from my hometown.",
+"famous for":"Italy is famous for its food.",
+"fond of":"She's very fond of her grandmother.",
+"good at":"He's good at maths.",
+"interested in":"I'm interested in history.",
+"jealous of":"He's jealous of his brother's success.",
+"keen on":"She's keen on tennis.",
+"proud of":"We're proud of you.",
+"responsible for":"Who is responsible for this project?",
+"similar to":"Your phone is similar to mine.",
+"tired of":"I'm tired of waiting.",
+"used to":"I'm used to getting up early.",
+"advantage of / over":"One advantage of living here is the quiet. / We have an advantage over our rivals.",
+"advice on":"Can you give me some advice on buying a car?",
+"attitude to":"His attitude to work has improved.",
+"cause of":"What was the cause of the accident?",
+"demand for":"There's a huge demand for nurses.",
+"difference between":"What's the difference between these two phones?",
+"increase in":"There has been an increase in prices.",
+"reason for":"What's the reason for the delay?",
+"solution to":"We need a solution to this problem.",
+"threat to":"Pollution is a threat to wildlife.",
+"at the age of":"She started piano at the age of six.",
+"at first":"At first I didn't like him, but now we're friends.",
+"at last":"At last the bus arrived!",
+"at the end (of)":"Pay at the end of the month.",
+"at once":"Come here at once!",
+"at risk":"These animals are at risk of extinction.",
+"at a time":"Take the stairs two at a time.",
+"at the weekend":"What are you doing at the weekend?",
+"by accident":"I deleted the file by accident.",
+"by bus/car/train":"I usually go to work by bus.",
+"by chance":"We met by chance at the station.",
+"by cheque":"Can I pay by cheque?",
+"by heart":"She learnt the poem by heart.",
+"by mistake":"I took your umbrella by mistake.",
+"by the way":"By the way, have you seen my keys?",
+"by far":"This is by far the best café in town.",
+"in advance":"Book your tickets in advance.",
+"in cash":"Do you want to pay in cash or by card?",
+"in charge (of)":"Who's in charge of the office today?",
+"in common":"We have a lot in common.",
+"in danger":"The old bridge is in danger of falling down.",
+"in debt":"He's been in debt since he lost his job.",
+"in detail":"Describe the problem in detail.",
+"in the end":"We argued for hours, but in the end we agreed.",
+"in time":"We got there just in time for the start.",
+"in general":"In general, people here are very friendly.",
+"in love":"They fell in love in Paris.",
+"on average":"On average, I sleep seven hours a night.",
+"on behalf of":"I'm writing on behalf of my company.",
+"on business":"He's in Berlin on business.",
+"on foot":"The school is close, so I go on foot.",
+"on holiday":"They're on holiday in Spain.",
+"on purpose":"He didn't break it on purpose.",
+"on time":"The train arrived on time.",
+"on the contrary":"I'm not tired. On the contrary, I feel great.",
+"on a diet":"No cake for me — I'm on a diet.",
+"out of breath":"I ran up the stairs and was out of breath.",
+"out of date":"This map is out of date.",
+"out of order":"The lift is out of order.",
+"out of reach":"Keep medicines out of reach of children.",
+"out of work":"He's been out of work for months.",
+"out of control":"The fire was out of control.",
+"under pressure":"I work best under pressure.",
+"under control":"Don't worry, everything is under control.",
+"under construction":"The new stadium is still under construction.",
+"under no circumstances":"Under no circumstances should you open this door."
+};
+
+window.IRREG_EX = {
+be:"I was tired yesterday. I've been here since noon.",bear:"She bore the pain bravely. He was born in 1990.",beat:"We beat them 3–0. They've never been beaten at home.",become:"She became a doctor. It has become colder.",
+begin:"The film began at eight. Has the lesson begun?",bite:"The dog bit my hand. I've been bitten by a mosquito.",blow:"The wind blew all night. The fuse has blown.",break:"I broke my phone. The window was broken.",
+bring:"She brought a cake. Have you brought your passport?",build:"They built the bridge in 1900. It was built in stone.",burn:"I burnt the toast. The house has burnt down.",burst:"The balloon burst. A pipe has burst.",
+buy:"I bought a new coat. Have you bought the tickets?",catch:"He caught the ball. I've caught a cold.",choose:"She chose the red one. Have you chosen a name?",come:"They came early. Winter has come.",
+cost:"It cost a fortune. How much has it cost so far?",cut:"I cut my finger. The grass has been cut.",deal:"She dealt with it calmly. Has he dealt with the problem?",dig:"The dog dug a hole. They've dug up the road.",
+do:"I did my homework. Have you done the dishes?",draw:"He drew a map. She has drawn a horse.",dream:"I dreamt about you. I've always dreamt of flying.",drink:"We drank some tea. Who has drunk my juice?",
+drive:"She drove to work. I've never driven a truck.",eat:"We ate at seven. Have you eaten yet?",fall:"He fell off his bike. Prices have fallen.",feed:"I fed the cat. Has the baby been fed?",
+feel:"I felt sick. She has felt better since Monday.",fight:"They fought for freedom. He has fought for years.",find:"I found my keys. Have you found a job?",fly:"We flew to Rome. I've never flown before.",
+forbid:"Her father forbade it. Smoking is forbidden here.",forget:"I forgot her name. Have you forgotten?",forgive:"She forgave him. You're forgiven.",freeze:"The lake froze. The pipes have frozen.",
+get:"I got a letter. He has got much taller.",give:"She gave me a gift. I've given up sugar.",go:"We went to the park. She has gone home.",grow:"Tomatoes grew in the garden. You've grown!",
+hang:"I hung my coat up. The picture has been hung.",have:"We had lunch. I've had a great day.",hear:"I heard a noise. Have you heard the news?",hide:"He hid the key. Where have you hidden it?",
+hit:"The ball hit the window. He's been hit by a car.",hold:"She held the baby. The meeting was held online.",hurt:"I hurt my back. Has anyone been hurt?",keep:"He kept the secret. I've kept all your letters.",
+know:"I knew the answer. I've known her for years.",lay:"She laid the table. The hens have laid eggs.",lead:"He led the team. She has led the company for ten years.",learn:"I learnt to swim at six. I've learnt a lot.",
+leave:"They left at noon. The train has left.",lend:"I lent him £10. Have you lent your car to anyone?",let:"She let me go. They've let the flat.",lie:"He lay on the sofa. The book has lain there for weeks.",
+light:"We lit a fire. The candles were lit.",lose:"I lost my wallet. We've lost the match.",make:"She made a cake. Have you made a decision?",mean:"I meant to call. What has he meant by that?",
+meet:"We met in 2015. Have you met my sister?",pay:"I paid the bill. Has everyone paid?",put:"I put it on the table. Where have you put my glasses?",read:"I read the book last week (red). I've read it twice (red).",
+ride:"She rode a horse. I've never ridden a camel.",ring:"The phone rang. Has the bell rung?",rise:"The sun rose at six. Prices have risen.",run:"He ran home. She has run three marathons.",
+say:"He said hello. What have you said to her?",see:"I saw a film. Have you seen my keys?",seek:"They sought help. He has sought advice.",sell:"We sold the house. Has the car been sold?",
+send:"I sent an email. Have you sent the invitations?",set:"She set the alarm. The table has been set.",sew:"She sewed a dress. The button has been sewn on.",shake:"He shook my hand. I was shaken by the news.",
+shine:"The sun shone all day. The stars have shone brightly tonight.",shoot:"He shot the ball into the net. The film was shot in Morocco.",show:"She showed me the photos. Have you shown him the plan?",shut:"I shut the door. The shop has shut.",
+sing:"We sang all night. She has sung on stage many times.",sink:"The ship sank. It has sunk to the bottom.",sit:"He sat by the window. I've sat here for an hour.",sleep:"I slept well. Have you slept at all?",
+smell:"It smelt of roses. The room has smelt of paint for days.",speak:"She spoke to the manager. Have you spoken to him?",spell:"He spelt my name wrong. Is it spelt correctly?",spend:"I spent £50. We've spent all our money.",
+spill:"I spilt my coffee. Who has spilt water here?",split:"We split the bill. The class has been split into groups.",spoil:"The rain spoilt our picnic. Don't let it be spoilt.",spread:"The news spread fast. The fire has spread.",
+stand:"We stood in line. I've stood here for ages.",steal:"Someone stole my bike. My bag has been stolen.",stick:"I stuck a note on the fridge. The door has stuck.",sting:"A bee stung me. I've been stung twice this summer.",
+strike:"The clock struck twelve. The town was struck by a storm.",swear:"He swore to tell the truth. She has sworn never to return.",sweep:"I swept the floor. Has the yard been swept?",swim:"We swam in the sea. Have you ever swum in a lake?",
+take:"She took a taxi. Has anyone taken my pen?",teach:"He taught me to drive. She has taught here for years.",tear:"I tore my jeans. The page has been torn out.",tell:"She told me a secret. Have you told him?",
+think:"I thought so. Have you thought about it?",throw:"He threw the ball. Who has thrown this away?",understand:"I understood everything. Have you understood the rules?",wake:"I woke at six. Has the baby woken up?",
+wear:"She wore a red dress. I've never worn a suit.",win:"We won the game. She has won three medals.",write:"He wrote a novel. Have you written the report?"
+};
+
 </script>
 <script>
 {
@@ -2260,11 +2537,16 @@ function renderReview(){
 }
 
 /* ---------- toolkit ---------- */
-const phrasalDeck=()=>PHRASAL.map((p,i)=>({id:'pv'+i,u:{c:'#0d8175'},tag:`Phrasal verb · Unit ${p[2]} box`,q:p[0],a:esc(p[1])}));
+const exHTML=e=>e?`<div class="ex">${esc(e)}</div>`:'';
+const phrasalDeck=()=>PHRASAL.map((p,i)=>({id:'pv'+i,u:{c:'#0d8175'},tag:`Phrasal verb · Unit ${p[2]} box`,ctx:'What does it mean?',q:p[0],a:esc(p[1])+exHTML((window.PV_EX||{})[p[0]])}));
+const PW=new Set(['of','to','for','with','from','in','on','at','about','between','over','by','out','under','into']);
+const blankPrep=x=>x.split(' ').map(t=>PW.has(t)?'___':t).join(' ');
+const prepDeck=()=>Object.entries(PREPS).flatMap(([g,l])=>l.map(x=>({x,g}))).map((o,i)=>({id:'pp'+i,u:{c:'#5a4fcf'},tag:'Preposition · '+o.g,ctx:'Which preposition fills the gap?',q:blankPrep(o.x),a:`<b>${esc(o.x)}</b>`+exHTML((window.PREP_EX||{})[o.x])}));
+const irregDeck=()=>IRREG.map((v,i)=>({id:'iv'+i,u:{c:'#d5392a'},tag:'Irregular verb',ctx:'Past simple and past participle?',q:v[0],a:`<b>${esc(v.map(x=>x.replace('/',' / ')).join(' – '))}</b>`+exHTML((window.IRREG_EX||{})[v[0]])}));
 const TOOLS=[
- {id:'verbs',name:'Irregular verbs',d:`${IRREG.length} verbs · table and typing drill`,c:'#d5392a'},
+ {id:'verbs',name:'Irregular verbs',d:`${IRREG.length} verbs · table, cards and typing drill`,c:'#d5392a'},
  {id:'phrasal',name:'Phrasal verbs',d:`${PHRASAL.length} verbs from all units · cards and list`,c:'#0d8175'},
- {id:'preps',name:'Prepositions',d:'Verbs, adjectives, nouns and set phrases · cover mode',c:'#5a4fcf'},
+ {id:'preps',name:'Prepositions',d:'Phrases with examples · cover mode and cards',c:'#5a4fcf'},
  {id:'tenses',name:'Tense tables',d:'All 13 forms · positive, question, negative',c:'#2f62d6'},
  {id:'spelling',name:'Spelling rules',d:'-s, -ing, -ed, plurals, comparatives',c:'#c23c9a'},
  {id:'words',name:'Words often confused',d:'Pairs like affect/effect, bring/take',c:'#be5217'}
@@ -2276,11 +2558,12 @@ function renderToolkit(t){
  const b=$('#tkbody');b.style.setProperty('--u',tool.c);
  const head=(sub)=>`<h2 class="sec" style="color:var(--u)">${tool.name}</h2><p class="muted" style="margin-top:-6px">${sub}</p>`;
  if(tkTab==='verbs'){
-  b.innerHTML=head('From the book\'s irregular verbs list. Learn them in the table, then test yourself.')+`<div class="deckbar"><div class="seg" role="group"><button data-vm="table" aria-pressed="${verbMode==='table'}">Table</button><button data-vm="drill" aria-pressed="${verbMode==='drill'}">Typing drill</button></div></div><div id="vb"></div>`;
+  b.innerHTML=head('From the book\'s irregular verbs list. Learn them in the table, then test yourself.')+`<div class="deckbar"><div class="seg" role="group"><button data-vm="table" aria-pressed="${verbMode==='table'}">Table</button><button data-vm="cards" aria-pressed="${verbMode==='cards'}">Cards</button><button data-vm="drill" aria-pressed="${verbMode==='drill'}">Typing drill</button></div></div><div id="vb"></div>`;
   b.querySelectorAll('[data-vm]').forEach(x=>x.onclick=()=>{verbMode=x.dataset.vm;renderToolkit('verbs')});
   const vb=b.querySelector('#vb');
-  if(verbMode==='table'){vb.innerHTML=`<input class="vin" id="vf" placeholder="Filter verbs…" style="max-width:320px;margin-bottom:12px" aria-label="Filter verbs"><div class="scroll"><table><thead><tr><th>Infinitive</th><th>Past simple</th><th>Past participle</th></tr></thead><tbody id="vt"></tbody></table></div>`;
-   const fill=f=>vb.querySelector('#vt').innerHTML=IRREG.filter(v=>v.join(' ').includes(f)).map(v=>`<tr><td><b>${v[0]}</b></td><td>${v[1].replace('/',' / ')}</td><td>${v[2].replace('/',' / ')}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No verb matches that.</td></tr>';
+  if(verbMode==='cards'){activePlayer=Player(vb,irregDeck)}
+  else if(verbMode==='table'){vb.innerHTML=`<input class="vin" id="vf" placeholder="Filter verbs…" style="max-width:320px;margin-bottom:12px" aria-label="Filter verbs"><div class="scroll"><table class="stack"><thead><tr><th>Infinitive</th><th>Past simple</th><th>Past participle</th><th>Example</th></tr></thead><tbody id="vt"></tbody></table></div>`;
+   const fill=f=>vb.querySelector('#vt').innerHTML=IRREG.filter(v=>v.join(' ').includes(f)).map(v=>`<tr><td><b>${v[0]}</b></td><td>${v[1].replace('/',' / ')}</td><td>${v[2].replace('/',' / ')}</td><td class="vex">${esc((window.IRREG_EX||{})[v[0]]||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No verb matches that.</td></tr>';
    fill('');vb.querySelector('#vf').oninput=e=>fill(e.target.value.trim().toLowerCase());}
   else{if(!vq)vq={list:shuffle(IRREG),i:0,score:0,done:0};const missed=IRREG.filter(v=>S.vmiss[v[0]]).sort((x,y)=>S.vmiss[y[0]]-S.vmiss[x[0]]);
    const v=vq.list[vq.i%vq.list.length];
@@ -2289,7 +2572,7 @@ function renderToolkit(t){
    const d1=vb.querySelector('#d1'),d2=vb.querySelector('#d2');d1.focus();
    const ok=(inp,ans)=>{const v=inp.value.trim().toLowerCase().replace(/\s*(\/|or|,)\s*/g,'/');return ans.split('/').includes(v)||v===ans||v.split('/').every(x=>ans.split('/').includes(x))&&v.length>0};
    const check=()=>{const a=ok(d1,v[1]),c=ok(d2,v[2]);if(!(a&&c))S.vmiss[v[0]]=(S.vmiss[v[0]]||0)+1;logEv('verb',v[0],a&&c,v.join(' – '));save();d1.className='vin '+(a?'y':'n');d2.className='vin '+(c?'y':'n');vq.done++;if(a&&c){vq.score++;vq.streak=(vq.streak||0)+1;if(vq.streak>S.verbs){S.verbs=vq.streak;save()}}else vq.streak=0;
-    vb.querySelector('#dfb').innerHTML=`<div class="why"><b>${a&&c?'Correct.':'Answer:'}</b> ${v[0]} – ${v[1].replace('/',' / ')} – ${v[2].replace('/',' / ')}</div>`;
+    vb.querySelector('#dfb').innerHTML=`<div class="why"><b>${a&&c?'Correct.':'Answer:'}</b> ${v[0]} – ${v[1].replace('/',' / ')} – ${v[2].replace('/',' / ')}${exHTML((window.IRREG_EX||{})[v[0]])}</div>`;
     const btn=vb.querySelector('#dchk');btn.textContent='Next verb';btn.onclick=nextV;btn.focus()};
    const nextV=()=>{vq.i++;renderToolkit('verbs')};
    vb.querySelector('#dchk').onclick=check;const dm=vb.querySelector('#dmiss');if(dm)dm.onclick=()=>{vq={list:vq.onlyMiss?shuffle(IRREG):shuffle(missed),i:0,score:0,done:0,onlyMiss:!vq.onlyMiss};renderToolkit('verbs')};vb.querySelector('#dskip').onclick=()=>{vq.i++;renderToolkit('verbs')};
@@ -2300,15 +2583,18 @@ function renderToolkit(t){
   const pd=phrasalDeck();
   if(pm==='cards')activePlayer=Player(pb,()=>pd);
   else{pb.innerHTML=`<input class="vin" id="pf" placeholder="Filter, e.g. put or cancel" style="max-width:320px;margin-bottom:10px" aria-label="Filter phrasal verbs"><div id="pl"></div>`;
-   const fill=f=>pb.querySelector('#pl').innerHTML=PHRASAL.filter(p=>(p[0]+' '+p[1]).toLowerCase().includes(f)).map(p=>`<div class="pv"><b>${p[0]}</b><span>${esc(p[1])}</span><span class="chip">Unit ${p[2]}</span></div>`).join('')||'<p class="muted">Nothing matches that.</p>';
+   const fill=f=>pb.querySelector('#pl').innerHTML=PHRASAL.filter(p=>(p[0]+' '+p[1]+' '+((window.PV_EX||{})[p[0]]||'')).toLowerCase().includes(f)).map(p=>`<div class="pv"><b>${p[0]}</b><span>${esc(p[1])}<em class="pvex">${esc((window.PV_EX||{})[p[0]]||'')}</em></span><span class="chip">Unit ${p[2]}</span></div>`).join('')||'<p class="muted">Nothing matches that.</p>';
    fill('');pb.querySelector('#pf').oninput=e=>fill(e.target.value.trim().toLowerCase());}
  }else if(tkTab==='preps'){
-  b.innerHTML=head('Fixed combinations from the appendix. Turn on cover mode, guess the preposition, tap to reveal.')+`<div class="deckbar"><button class="btn pri" id="cov" aria-pressed="false">Cover mode: off</button></div><div id="pp"></div>`;
+  const prm=b._prm||'chips';
+  b.innerHTML=head('Fixed combinations from the appendix. Tap a phrase to see an example, use cover mode to test yourself, or practise them as cards.')+`<div class="deckbar"><div class="seg" role="group"><button data-prm="chips" aria-pressed="${prm==='chips'}">Phrases</button><button data-prm="cards" aria-pressed="${prm==='cards'}">Cards</button></div>${prm==='chips'?'<button class="btn pri" id="cov" aria-pressed="false">Cover mode: off</button>':''}</div><div id="pp"></div>`;
+  b.querySelectorAll('[data-prm]').forEach(x=>x.onclick=()=>{b._prm=x.dataset.prm;renderToolkit('preps')});
+  if(prm==='cards'){activePlayer=Player(b.querySelector('#pp'),prepDeck);return}
   const preps=/\b(of|to|for|with|from|in|on|at|about|by|between|over|under|out of)\b/;
-  const PW=new Set(['of','to','for','with','from','in','on','at','about','between','over','by','out','under','into']);
-  b.querySelector('#pp').innerHTML=Object.entries(PREPS).map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}</h3><div class="pchips">${l.map(x=>`<button class="pchip">${x.split(' ').map(t=>PW.has(t)?`<span class="p">${esc(t)}</span>`:esc(t)).join(' ')}</button>`).join('')}</div></div>`).join('');
+  b.querySelector('#pp').innerHTML=Object.entries(PREPS).map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}</h3><div class="pchips">${l.map(x=>`<button class="pchip" data-x="${esc(x)}">${x.split(' ').map(t=>PW.has(t)?`<span class="p">${esc(t)}</span>`:esc(t)).join(' ')}</button>`).join('')}</div><p class="pex" aria-live="polite"></p></div>`).join('');
   const cov=b.querySelector('#cov');cov.onclick=()=>{const on=cov.getAttribute('aria-pressed')!=='true';cov.setAttribute('aria-pressed',on);cov.textContent='Cover mode: '+(on?'on':'off');b.querySelectorAll('.pchip .p').forEach(p=>p.classList.toggle('hid',on))};
-  b.querySelectorAll('button.pchip').forEach(x=>x.onclick=()=>{const ps=x.querySelectorAll('.p');const hid=ps[0]&&ps[0].classList.contains('hid');ps.forEach(p=>p.classList.toggle('hid',!hid))});
+  b.querySelectorAll('button.pchip').forEach(x=>x.onclick=()=>{const ps=x.querySelectorAll('.p');const hid=ps[0]&&ps[0].classList.contains('hid');ps.forEach(p=>p.classList.toggle('hid',!hid));
+   b.querySelectorAll('.pchip.on').forEach(o=>o.classList.remove('on'));x.classList.add('on');const ex=(window.PREP_EX||{})[x.dataset.x];const pe=x.closest('.pgroup').querySelector('.pex');pe.innerHTML=ex?`<b>${esc(x.dataset.x)}</b> · ${esc(ex)}`:''});
  }else if(tkTab==='tenses'){
   b.innerHTML=head('The form of every tense with the verb work. Uses are in Unit 1.')+`<div class="scroll"><table class="stack"><thead><tr><th>Tense</th><th>Positive</th><th>Question</th><th>Negative</th></tr></thead><tbody>${TENSES.map(t=>`<tr><td><b>${t[0]}</b></td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td></tr>`).join('')}</tbody></table></div>
    <h3 style="margin:26px 0 8px">Passive forms (Unit 6)</h3><div class="scroll"><table class="stack"><thead><tr><th>Tense</th><th>Passive</th></tr></thead><tbody>${[["Present simple","is cleaned"],["Present continuous","is being cleaned"],["Past simple","was cleaned"],["Past continuous","was being cleaned"],["Present perfect","has been cleaned"],["Past perfect","had been cleaned"],["Future simple","will be cleaned"],["Future perfect","will have been cleaned"],["Modal","must / can be cleaned"],["Modal (past)","should have been cleaned"],["Infinitive","to be cleaned · to have been cleaned"],["-ing form","being cleaned · having been cleaned"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
@@ -2324,7 +2610,7 @@ function renderToolkit(t){
 
 /* ---------- history page ---------- */
 let hTab='trouble',hPlayer=false;
-function cardMap(){const m=new Map();allCards().forEach(c=>m.set(c.id,c));phrasalDeck().forEach(c=>m.set(c.id,c));return m}
+function cardMap(){const m=new Map();[...allCards(),...phrasalDeck(),...prepDeck(),...irregDeck()].forEach(c=>m.set(c.id,c));return m}
 function renderHistory(){
  const CM=cardMap(),H=Object.entries(S.hist).filter(([id])=>CM.has(id));
  const rev=H.reduce((s,[,h])=>s+h.s,0),ys=H.reduce((s,[,h])=>s+h.y,0);
@@ -2439,7 +2725,7 @@ function renderNotes(){
 
 /* ---------- Today: due cards, goal, next topic, timer, settings ---------- */
 const DAYMS=864e5;
-const allDecks=()=>[...allCards(),...phrasalDeck()];
+const allDecks=()=>[...allCards(),...phrasalDeck(),...prepDeck(),...irregDeck()];
 const dueCards=()=>{const now=Date.now();return allDecks().filter(c=>{const r=S.srs[c.id];return r&&r.due<=now})};
 function nextTopic(){for(let k=0;k<12;k++){const u=UNITS[((S.last||1)-1+k)%12];for(let i=0;i<u.sections.length;i++){const d=deck(u).filter(c=>c.s===i);if(d.some(c=>!S.hist[c.id]))return{u,i,left:d.filter(c=>!S.hist[c.id]).length}}}return null}
 let tdSession=null,timer={left:25*60,len:25*60,run:false,id:null,mode:'Focus'};
@@ -2478,9 +2764,9 @@ const INDEX=[];
 UNITS.forEach(u=>{u.sections.forEach((s,si)=>s.rules.forEach(r=>INDEX.push({t:r[0],d:`${r[1]} ${r[2]}`,w:`Unit ${u.id} · ${s.h}`,h:`topic-${u.id}-${si}`})));
  ((window.CARDS&&CARDS[u.id])||[]).forEach(c=>INDEX.push({t:c[0],d:c[1]+' '+c[2],w:`Unit ${u.id} · ${u.sections[c[3]].h} · flashcard`,h:`topic-${u.id}-${c[3]}`}));
  u.mistakes.forEach(m=>INDEX.push({t:m[1],d:`Not: ${m[0]} — ${m[2]}`,w:`Unit ${u.id} · common mistake`,h:`unit-${u.id}`,tab:'mist'}))});
-PHRASAL.forEach(p=>INDEX.push({t:p[0],d:p[1],w:'Phrasal verb',h:'toolkit-phrasal'}));
-IRREG.forEach(v=>INDEX.push({t:v.join(' – '),d:'Irregular verb',w:'Irregular verbs',h:'toolkit-verbs'}));
-Object.entries(PREPS).forEach(([g,l])=>l.forEach(x=>INDEX.push({t:x,d:g,w:'Prepositions',h:'toolkit-preps'})));
+PHRASAL.forEach(p=>INDEX.push({t:p[0],d:p[1]+' — '+((window.PV_EX||{})[p[0]]||''),w:'Phrasal verb',h:'toolkit-phrasal'}));
+IRREG.forEach(v=>INDEX.push({t:v.join(' – '),d:(window.IRREG_EX||{})[v[0]]||'Irregular verb',w:'Irregular verbs',h:'toolkit-verbs'}));
+Object.entries(PREPS).forEach(([g,l])=>l.forEach(x=>INDEX.push({t:x,d:(window.PREP_EX||{})[x]||g,w:'Prepositions · '+g,h:'toolkit-preps'})));
 Object.defineProperty(window,'_noteIdx',{value:()=>Object.entries(S.notes).map(([k,v])=>{const t=topicName(k);return t?{t:'My note · '+t.h,d:v,w:`Unit ${t.u.id} · your notes`,h:`topic-${k}`}:null}).filter(Boolean)});
 let pendingTab=null;
 function renderSearch(q){

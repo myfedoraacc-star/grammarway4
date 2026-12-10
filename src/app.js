@@ -215,11 +215,16 @@ function renderReview(){
 }
 
 /* ---------- toolkit ---------- */
-const phrasalDeck=()=>PHRASAL.map((p,i)=>({id:'pv'+i,u:{c:'#0d8175'},tag:`Phrasal verb · Unit ${p[2]} box`,q:p[0],a:esc(p[1])}));
+const exHTML=e=>e?`<div class="ex">${esc(e)}</div>`:'';
+const phrasalDeck=()=>PHRASAL.map((p,i)=>({id:'pv'+i,u:{c:'#0d8175'},tag:`Phrasal verb · Unit ${p[2]} box`,ctx:'What does it mean?',q:p[0],a:esc(p[1])+exHTML((window.PV_EX||{})[p[0]])}));
+const PW=new Set(['of','to','for','with','from','in','on','at','about','between','over','by','out','under','into']);
+const blankPrep=x=>x.split(' ').map(t=>PW.has(t)?'___':t).join(' ');
+const prepDeck=()=>Object.entries(PREPS).flatMap(([g,l])=>l.map(x=>({x,g}))).map((o,i)=>({id:'pp'+i,u:{c:'#5a4fcf'},tag:'Preposition · '+o.g,ctx:'Which preposition fills the gap?',q:blankPrep(o.x),a:`<b>${esc(o.x)}</b>`+exHTML((window.PREP_EX||{})[o.x])}));
+const irregDeck=()=>IRREG.map((v,i)=>({id:'iv'+i,u:{c:'#d5392a'},tag:'Irregular verb',ctx:'Past simple and past participle?',q:v[0],a:`<b>${esc(v.map(x=>x.replace('/',' / ')).join(' – '))}</b>`+exHTML((window.IRREG_EX||{})[v[0]])}));
 const TOOLS=[
- {id:'verbs',name:'Irregular verbs',d:`${IRREG.length} verbs · table and typing drill`,c:'#d5392a'},
+ {id:'verbs',name:'Irregular verbs',d:`${IRREG.length} verbs · table, cards and typing drill`,c:'#d5392a'},
  {id:'phrasal',name:'Phrasal verbs',d:`${PHRASAL.length} verbs from all units · cards and list`,c:'#0d8175'},
- {id:'preps',name:'Prepositions',d:'Verbs, adjectives, nouns and set phrases · cover mode',c:'#5a4fcf'},
+ {id:'preps',name:'Prepositions',d:'Phrases with examples · cover mode and cards',c:'#5a4fcf'},
  {id:'tenses',name:'Tense tables',d:'All 13 forms · positive, question, negative',c:'#2f62d6'},
  {id:'spelling',name:'Spelling rules',d:'-s, -ing, -ed, plurals, comparatives',c:'#c23c9a'},
  {id:'words',name:'Words often confused',d:'Pairs like affect/effect, bring/take',c:'#be5217'}
@@ -231,11 +236,12 @@ function renderToolkit(t){
  const b=$('#tkbody');b.style.setProperty('--u',tool.c);
  const head=(sub)=>`<h2 class="sec" style="color:var(--u)">${tool.name}</h2><p class="muted" style="margin-top:-6px">${sub}</p>`;
  if(tkTab==='verbs'){
-  b.innerHTML=head('From the book\'s irregular verbs list. Learn them in the table, then test yourself.')+`<div class="deckbar"><div class="seg" role="group"><button data-vm="table" aria-pressed="${verbMode==='table'}">Table</button><button data-vm="drill" aria-pressed="${verbMode==='drill'}">Typing drill</button></div></div><div id="vb"></div>`;
+  b.innerHTML=head('From the book\'s irregular verbs list. Learn them in the table, then test yourself.')+`<div class="deckbar"><div class="seg" role="group"><button data-vm="table" aria-pressed="${verbMode==='table'}">Table</button><button data-vm="cards" aria-pressed="${verbMode==='cards'}">Cards</button><button data-vm="drill" aria-pressed="${verbMode==='drill'}">Typing drill</button></div></div><div id="vb"></div>`;
   b.querySelectorAll('[data-vm]').forEach(x=>x.onclick=()=>{verbMode=x.dataset.vm;renderToolkit('verbs')});
   const vb=b.querySelector('#vb');
-  if(verbMode==='table'){vb.innerHTML=`<input class="vin" id="vf" placeholder="Filter verbs…" style="max-width:320px;margin-bottom:12px" aria-label="Filter verbs"><div class="scroll"><table><thead><tr><th>Infinitive</th><th>Past simple</th><th>Past participle</th></tr></thead><tbody id="vt"></tbody></table></div>`;
-   const fill=f=>vb.querySelector('#vt').innerHTML=IRREG.filter(v=>v.join(' ').includes(f)).map(v=>`<tr><td><b>${v[0]}</b></td><td>${v[1].replace('/',' / ')}</td><td>${v[2].replace('/',' / ')}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No verb matches that.</td></tr>';
+  if(verbMode==='cards'){activePlayer=Player(vb,irregDeck)}
+  else if(verbMode==='table'){vb.innerHTML=`<input class="vin" id="vf" placeholder="Filter verbs…" style="max-width:320px;margin-bottom:12px" aria-label="Filter verbs"><div class="scroll"><table class="stack"><thead><tr><th>Infinitive</th><th>Past simple</th><th>Past participle</th><th>Example</th></tr></thead><tbody id="vt"></tbody></table></div>`;
+   const fill=f=>vb.querySelector('#vt').innerHTML=IRREG.filter(v=>v.join(' ').includes(f)).map(v=>`<tr><td><b>${v[0]}</b></td><td>${v[1].replace('/',' / ')}</td><td>${v[2].replace('/',' / ')}</td><td class="vex">${esc((window.IRREG_EX||{})[v[0]]||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No verb matches that.</td></tr>';
    fill('');vb.querySelector('#vf').oninput=e=>fill(e.target.value.trim().toLowerCase());}
   else{if(!vq)vq={list:shuffle(IRREG),i:0,score:0,done:0};const missed=IRREG.filter(v=>S.vmiss[v[0]]).sort((x,y)=>S.vmiss[y[0]]-S.vmiss[x[0]]);
    const v=vq.list[vq.i%vq.list.length];
@@ -244,7 +250,7 @@ function renderToolkit(t){
    const d1=vb.querySelector('#d1'),d2=vb.querySelector('#d2');d1.focus();
    const ok=(inp,ans)=>{const v=inp.value.trim().toLowerCase().replace(/\s*(\/|or|,)\s*/g,'/');return ans.split('/').includes(v)||v===ans||v.split('/').every(x=>ans.split('/').includes(x))&&v.length>0};
    const check=()=>{const a=ok(d1,v[1]),c=ok(d2,v[2]);if(!(a&&c))S.vmiss[v[0]]=(S.vmiss[v[0]]||0)+1;logEv('verb',v[0],a&&c,v.join(' – '));save();d1.className='vin '+(a?'y':'n');d2.className='vin '+(c?'y':'n');vq.done++;if(a&&c){vq.score++;vq.streak=(vq.streak||0)+1;if(vq.streak>S.verbs){S.verbs=vq.streak;save()}}else vq.streak=0;
-    vb.querySelector('#dfb').innerHTML=`<div class="why"><b>${a&&c?'Correct.':'Answer:'}</b> ${v[0]} – ${v[1].replace('/',' / ')} – ${v[2].replace('/',' / ')}</div>`;
+    vb.querySelector('#dfb').innerHTML=`<div class="why"><b>${a&&c?'Correct.':'Answer:'}</b> ${v[0]} – ${v[1].replace('/',' / ')} – ${v[2].replace('/',' / ')}${exHTML((window.IRREG_EX||{})[v[0]])}</div>`;
     const btn=vb.querySelector('#dchk');btn.textContent='Next verb';btn.onclick=nextV;btn.focus()};
    const nextV=()=>{vq.i++;renderToolkit('verbs')};
    vb.querySelector('#dchk').onclick=check;const dm=vb.querySelector('#dmiss');if(dm)dm.onclick=()=>{vq={list:vq.onlyMiss?shuffle(IRREG):shuffle(missed),i:0,score:0,done:0,onlyMiss:!vq.onlyMiss};renderToolkit('verbs')};vb.querySelector('#dskip').onclick=()=>{vq.i++;renderToolkit('verbs')};
@@ -255,15 +261,18 @@ function renderToolkit(t){
   const pd=phrasalDeck();
   if(pm==='cards')activePlayer=Player(pb,()=>pd);
   else{pb.innerHTML=`<input class="vin" id="pf" placeholder="Filter, e.g. put or cancel" style="max-width:320px;margin-bottom:10px" aria-label="Filter phrasal verbs"><div id="pl"></div>`;
-   const fill=f=>pb.querySelector('#pl').innerHTML=PHRASAL.filter(p=>(p[0]+' '+p[1]).toLowerCase().includes(f)).map(p=>`<div class="pv"><b>${p[0]}</b><span>${esc(p[1])}</span><span class="chip">Unit ${p[2]}</span></div>`).join('')||'<p class="muted">Nothing matches that.</p>';
+   const fill=f=>pb.querySelector('#pl').innerHTML=PHRASAL.filter(p=>(p[0]+' '+p[1]+' '+((window.PV_EX||{})[p[0]]||'')).toLowerCase().includes(f)).map(p=>`<div class="pv"><b>${p[0]}</b><span>${esc(p[1])}<em class="pvex">${esc((window.PV_EX||{})[p[0]]||'')}</em></span><span class="chip">Unit ${p[2]}</span></div>`).join('')||'<p class="muted">Nothing matches that.</p>';
    fill('');pb.querySelector('#pf').oninput=e=>fill(e.target.value.trim().toLowerCase());}
  }else if(tkTab==='preps'){
-  b.innerHTML=head('Fixed combinations from the appendix. Turn on cover mode, guess the preposition, tap to reveal.')+`<div class="deckbar"><button class="btn pri" id="cov" aria-pressed="false">Cover mode: off</button></div><div id="pp"></div>`;
+  const prm=b._prm||'chips';
+  b.innerHTML=head('Fixed combinations from the appendix. Tap a phrase to see an example, use cover mode to test yourself, or practise them as cards.')+`<div class="deckbar"><div class="seg" role="group"><button data-prm="chips" aria-pressed="${prm==='chips'}">Phrases</button><button data-prm="cards" aria-pressed="${prm==='cards'}">Cards</button></div>${prm==='chips'?'<button class="btn pri" id="cov" aria-pressed="false">Cover mode: off</button>':''}</div><div id="pp"></div>`;
+  b.querySelectorAll('[data-prm]').forEach(x=>x.onclick=()=>{b._prm=x.dataset.prm;renderToolkit('preps')});
+  if(prm==='cards'){activePlayer=Player(b.querySelector('#pp'),prepDeck);return}
   const preps=/\b(of|to|for|with|from|in|on|at|about|by|between|over|under|out of)\b/;
-  const PW=new Set(['of','to','for','with','from','in','on','at','about','between','over','by','out','under','into']);
-  b.querySelector('#pp').innerHTML=Object.entries(PREPS).map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}</h3><div class="pchips">${l.map(x=>`<button class="pchip">${x.split(' ').map(t=>PW.has(t)?`<span class="p">${esc(t)}</span>`:esc(t)).join(' ')}</button>`).join('')}</div></div>`).join('');
+  b.querySelector('#pp').innerHTML=Object.entries(PREPS).map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}</h3><div class="pchips">${l.map(x=>`<button class="pchip" data-x="${esc(x)}">${x.split(' ').map(t=>PW.has(t)?`<span class="p">${esc(t)}</span>`:esc(t)).join(' ')}</button>`).join('')}</div><p class="pex" aria-live="polite"></p></div>`).join('');
   const cov=b.querySelector('#cov');cov.onclick=()=>{const on=cov.getAttribute('aria-pressed')!=='true';cov.setAttribute('aria-pressed',on);cov.textContent='Cover mode: '+(on?'on':'off');b.querySelectorAll('.pchip .p').forEach(p=>p.classList.toggle('hid',on))};
-  b.querySelectorAll('button.pchip').forEach(x=>x.onclick=()=>{const ps=x.querySelectorAll('.p');const hid=ps[0]&&ps[0].classList.contains('hid');ps.forEach(p=>p.classList.toggle('hid',!hid))});
+  b.querySelectorAll('button.pchip').forEach(x=>x.onclick=()=>{const ps=x.querySelectorAll('.p');const hid=ps[0]&&ps[0].classList.contains('hid');ps.forEach(p=>p.classList.toggle('hid',!hid));
+   b.querySelectorAll('.pchip.on').forEach(o=>o.classList.remove('on'));x.classList.add('on');const ex=(window.PREP_EX||{})[x.dataset.x];const pe=x.closest('.pgroup').querySelector('.pex');pe.innerHTML=ex?`<b>${esc(x.dataset.x)}</b> · ${esc(ex)}`:''});
  }else if(tkTab==='tenses'){
   b.innerHTML=head('The form of every tense with the verb work. Uses are in Unit 1.')+`<div class="scroll"><table class="stack"><thead><tr><th>Tense</th><th>Positive</th><th>Question</th><th>Negative</th></tr></thead><tbody>${TENSES.map(t=>`<tr><td><b>${t[0]}</b></td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td></tr>`).join('')}</tbody></table></div>
    <h3 style="margin:26px 0 8px">Passive forms (Unit 6)</h3><div class="scroll"><table class="stack"><thead><tr><th>Tense</th><th>Passive</th></tr></thead><tbody>${[["Present simple","is cleaned"],["Present continuous","is being cleaned"],["Past simple","was cleaned"],["Past continuous","was being cleaned"],["Present perfect","has been cleaned"],["Past perfect","had been cleaned"],["Future simple","will be cleaned"],["Future perfect","will have been cleaned"],["Modal","must / can be cleaned"],["Modal (past)","should have been cleaned"],["Infinitive","to be cleaned · to have been cleaned"],["-ing form","being cleaned · having been cleaned"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
@@ -279,7 +288,7 @@ function renderToolkit(t){
 
 /* ---------- history page ---------- */
 let hTab='trouble',hPlayer=false;
-function cardMap(){const m=new Map();allCards().forEach(c=>m.set(c.id,c));phrasalDeck().forEach(c=>m.set(c.id,c));return m}
+function cardMap(){const m=new Map();[...allCards(),...phrasalDeck(),...prepDeck(),...irregDeck()].forEach(c=>m.set(c.id,c));return m}
 function renderHistory(){
  const CM=cardMap(),H=Object.entries(S.hist).filter(([id])=>CM.has(id));
  const rev=H.reduce((s,[,h])=>s+h.s,0),ys=H.reduce((s,[,h])=>s+h.y,0);
@@ -394,7 +403,7 @@ function renderNotes(){
 
 /* ---------- Today: due cards, goal, next topic, timer, settings ---------- */
 const DAYMS=864e5;
-const allDecks=()=>[...allCards(),...phrasalDeck()];
+const allDecks=()=>[...allCards(),...phrasalDeck(),...prepDeck(),...irregDeck()];
 const dueCards=()=>{const now=Date.now();return allDecks().filter(c=>{const r=S.srs[c.id];return r&&r.due<=now})};
 function nextTopic(){for(let k=0;k<12;k++){const u=UNITS[((S.last||1)-1+k)%12];for(let i=0;i<u.sections.length;i++){const d=deck(u).filter(c=>c.s===i);if(d.some(c=>!S.hist[c.id]))return{u,i,left:d.filter(c=>!S.hist[c.id]).length}}}return null}
 let tdSession=null,timer={left:25*60,len:25*60,run:false,id:null,mode:'Focus'};
@@ -433,9 +442,9 @@ const INDEX=[];
 UNITS.forEach(u=>{u.sections.forEach((s,si)=>s.rules.forEach(r=>INDEX.push({t:r[0],d:`${r[1]} ${r[2]}`,w:`Unit ${u.id} · ${s.h}`,h:`topic-${u.id}-${si}`})));
  ((window.CARDS&&CARDS[u.id])||[]).forEach(c=>INDEX.push({t:c[0],d:c[1]+' '+c[2],w:`Unit ${u.id} · ${u.sections[c[3]].h} · flashcard`,h:`topic-${u.id}-${c[3]}`}));
  u.mistakes.forEach(m=>INDEX.push({t:m[1],d:`Not: ${m[0]} — ${m[2]}`,w:`Unit ${u.id} · common mistake`,h:`unit-${u.id}`,tab:'mist'}))});
-PHRASAL.forEach(p=>INDEX.push({t:p[0],d:p[1],w:'Phrasal verb',h:'toolkit-phrasal'}));
-IRREG.forEach(v=>INDEX.push({t:v.join(' – '),d:'Irregular verb',w:'Irregular verbs',h:'toolkit-verbs'}));
-Object.entries(PREPS).forEach(([g,l])=>l.forEach(x=>INDEX.push({t:x,d:g,w:'Prepositions',h:'toolkit-preps'})));
+PHRASAL.forEach(p=>INDEX.push({t:p[0],d:p[1]+' — '+((window.PV_EX||{})[p[0]]||''),w:'Phrasal verb',h:'toolkit-phrasal'}));
+IRREG.forEach(v=>INDEX.push({t:v.join(' – '),d:(window.IRREG_EX||{})[v[0]]||'Irregular verb',w:'Irregular verbs',h:'toolkit-verbs'}));
+Object.entries(PREPS).forEach(([g,l])=>l.forEach(x=>INDEX.push({t:x,d:(window.PREP_EX||{})[x]||g,w:'Prepositions · '+g,h:'toolkit-preps'})));
 Object.defineProperty(window,'_noteIdx',{value:()=>Object.entries(S.notes).map(([k,v])=>{const t=topicName(k);return t?{t:'My note · '+t.h,d:v,w:`Unit ${t.u.id} · your notes`,h:`topic-${k}`}:null}).filter(Boolean)});
 let pendingTab=null;
 function renderSearch(q){
