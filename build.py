@@ -4,7 +4,7 @@ from pathlib import Path
 root = Path(__file__).parent
 src = root / "src"
 page = (src / "shell.html").read_text(encoding="utf-8")
-data = "".join((src / f).read_text(encoding="utf-8") + "\n" for f in ["data1.js", "data2.js", "data3.js", "lists.js"])
+data = "".join((src / f).read_text(encoding="utf-8") + "\n" for f in ["data1.js", "data2.js", "data3.js", "lists.js", "cards.js", "topics.js"])
 app = (src / "app.js").read_text(encoding="utf-8")
 page = page.replace("<!--DATA-->", "<script>\n" + data + "</script>")
 page = page.replace('<script src="app.js"></script>', "<script>\n" + app + "</script>")

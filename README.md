@@ -12,6 +12,8 @@ Open `index.html` in any browser. It needs no install and works offline (only th
   - **Flashcards**: one card for each key point and each rule.
   - **Common mistakes**: tap to strike out the wrong version and see the fix.
   - **Quiz**: multiple choice, with explanations and a best score.
+- **Clear flashcards**: every key card asks a specific question, and every answer includes an example sentence. Rule cards show their topic and ask you to explain the rule with an example.
+- **Topics**: every grammar point in the book has its own page with just its rules and flashcards. Find them on the Topics page, or search for everyday words like *articles*, *gerund*, *if*, *modal*, *passive* or *relative clauses*.
 - **Flashcard filters**: All, Still learning, New, Often wrong, Forgotten.
 - **Mixed review**: cards and a quiz drawn from whichever units you choose.
 - **Toolkit**:
@@ -26,7 +28,7 @@ Open `index.html` in any browser. It needs no install and works offline (only th
   - lists of cards you often get wrong, forgotten cards, quiz misses and missed verbs, each with a one-click practice option
   - a log of recent activity
   - a **Backup** tab to copy all progress as text and restore it on another device or browser, or reset it
-- **Search** across every rule, card, mistake, verb and phrase.
+- **Search** shows matching topics first, then every matching rule, card, mistake, verb and phrase.
 
 ## Saved data
 
@@ -48,6 +50,8 @@ The source is in `src/`:
 - `src/shell.html`: page structure and styles.
 - `src/app.js`: app logic (views, flashcard player, quiz, history, search).
 - `src/data1.js` to `src/data3.js`: units 1–4, 5–8 and 9–12 (rules, cards, mistakes, quiz).
+- `src/cards.js`: key flashcards for each unit as `[question, answer, example, section index]`.
+- `src/topics.js`: extra search words for each topic.
 - `src/lists.js`: irregular verbs, phrasal verbs, prepositions, tense tables and spelling rules.
 
 After you edit, rebuild the single file:

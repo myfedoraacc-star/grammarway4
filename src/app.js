@@ -22,8 +22,9 @@ const ago=t=>{if(!t)return'never';const m=Math.round((Date.now()-t)/60000);retur
 /* ---------- decks ---------- */
 // Every unit deck = its key-point cards + one card per rule (so every detail is reviewable)
 function deck(u,withRules=true){
- const d=u.cards.map((c,i)=>({id:`u${u.id}c${i}`,u,tag:'Key point',q:c[0],a:esc(c[1])}));
- if(withRules)u.sections.forEach((s,si)=>s.rules.forEach((r,ri)=>d.push({id:`u${u.id}r${si}-${ri}`,u,tag:s.h,q:r[0],a:esc(r[1])+(r[2]?`<div class="ex">${esc(r[2])}</div>`:'')})));
+ const kc=(window.CARDS&&CARDS[u.id])||u.cards.map(c=>[c[0],c[1],'',0]);
+ const d=kc.map((c,i)=>({id:`u${u.id}c${i}`,u,s:c[3],tag:'Key question',ctx:u.sections[c[3]].h,q:c[0],a:esc(c[1])+(c[2]?`<div class="ex">${esc(c[2])}</div>`:'')}));
+ if(withRules)u.sections.forEach((s,si)=>s.rules.forEach((r,ri)=>d.push({id:`u${u.id}r${si}-${ri}`,u,s:si,tag:'Rule',ctx:s.h,q:r[0],ask:'Explain this rule and give an example.',a:(r[1]?esc(r[1]):'')+(r[2]?`<div class="ex">${esc(r[2])}</div>`:'')})));
  return d;
 }
 function quizFor(u){
@@ -104,8 +105,8 @@ function Player(host,getDeck,opts={}){
    <div class="seg" role="group" aria-label="Which cards">${[['all','All'],['learn','Still learning'],['new','New'],['trouble','Often wrong'],['forgot','Forgotten']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${mode===k}">${l}<span class="cnt">${cnt(k)}</span></button>`).join('')}</div>
    <button class="btn" data-a="shuf">Shuffle</button>${opts.extra||''}</div>`+
    (c?`<div class="stage"><div class="fc ${flipped?'flip':''}" tabindex="0" role="button" aria-label="Flashcard. Press space to flip">
-     <div class="face front" style="--u:${c.u?c.u.c:'var(--u)'}">${stamp(c.u&&c.u.id?c.u.id:'★')}<span class="tag">${esc(c.tag)}${c.u&&opts.showUnit?` · Unit ${c.u.id}`:''}</span><div class="q">${esc(c.q)}</div><small>Tap to see the answer</small></div>
-     <div class="face back" style="--u:${c.u?c.u.c:'var(--u)'}"><span class="tag">${esc(c.q)}</span><div class="a">${c.a}</div>${(()=>{const h=S.hist[c.id];return h?`<p class="hl">Seen ${h.s}× · right ${h.y} · wrong ${h.n}${h.f?` · forgotten ${h.f}×`:''} · last ${ago(h.t)}</p>`:'<p class="hl">First time seeing this card</p>'})()}</div></div></div>
+     <div class="face front" style="--u:${c.u?c.u.c:'var(--u)'}">${stamp(c.u&&c.u.id?c.u.id:'★')}<span class="tag">${c.u&&c.u.id&&opts.showUnit!==false?`Unit ${c.u.id} · `:''}${esc(c.tag)}</span>${c.ctx?`<div class="ctx">${esc(c.ctx)}</div>`:''}<div class="q">${esc(c.q)}</div><small>${c.ask?esc(c.ask)+' ':''}Tap to see the answer.</small></div>
+     <div class="face back" style="--u:${c.u?c.u.c:'var(--u)'}"><span class="tag">${c.ctx?esc(c.ctx)+' · ':''}${esc(c.q)}</span><div class="a">${c.a}</div>${(()=>{const h=S.hist[c.id];return h?`<p class="hl">Seen ${h.s}× · right ${h.y} · wrong ${h.n}${h.f?` · forgotten ${h.f}×`:''} · last ${ago(h.t)}</p>`:'<p class="hl">First time seeing this card</p>'})()}</div></div></div>
     <div class="fcnav"><button class="btn" data-a="prev" aria-label="Previous card">←</button><button class="btn bad" data-a="no">Still learning</button><button class="btn ok" data-a="yes">Got it</button><button class="btn" data-a="next" aria-label="Next card">→</button></div>
     <p class="kbd">Card ${i+1} of ${d.length}${S.known[c.id]?' · marked as learned':''} · keys: space flips, ← → move, 1 still learning, 2 got it</p>`
    :(mode==='learn'||mode==='all'?`<div class="done"><h3>Every card here is learned</h3><p class="muted">Switch to “All” to go through them again, or take the quiz.</p><button class="btn pri" data-a="reset">Mark this deck as not learned</button></div>`:`<div class="done"><h3>${{new:'No new cards left',trouble:'No cards you often get wrong',forgot:'Nothing forgotten'}[mode]}</h3><p class="muted">${{new:'You have seen every card in this deck at least once.',trouble:'Cards land here after you mark them “Still learning” twice or more.',forgot:'A card lands here if you knew it once and later marked it “Still learning”.'}[mode]}</p></div>`));
@@ -163,7 +164,7 @@ function setTab(t){
  $$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
  if(t==='rules'){
   b.innerHTML=`<div class="toc scroll">${u.sections.map((s,i)=>`<a href="#unit-${u.id}" data-s="${i}">${esc(s.h)}</a>`).join('')}</div>`+
-   u.sections.map((s,i)=>`<section class="rsec" id="s${i}"><h2>${esc(s.h)}</h2>${s.rules.map(r=>`<div class="rule"><h3>${esc(r[0])}</h3><div>${r[1]?`<p>${esc(r[1])}</p>`:''}${r[2]?`<div class="ex">${esc(r[2])}</div>`:''}</div></div>`).join('')}</section>`).join('')+
+   u.sections.map((s,i)=>`<section class="rsec" id="s${i}"><h2>${esc(s.h)}<a class="study" href="#topic-${u.id}-${i}">Study this topic</a></h2>${s.rules.map(r=>`<div class="rule"><h3>${esc(r[0])}</h3><div>${r[1]?`<p>${esc(r[1])}</p>`:''}${r[2]?`<div class="ex">${esc(r[2])}</div>`:''}</div></div>`).join('')}</section>`).join('')+
    `<p style="margin-top:28px"><button class="btn pri" id="toCards">Practise with flashcards</button></p>`;
   b.querySelectorAll('[data-s]').forEach(a=>a.onclick=e=>{e.preventDefault();b.querySelector('#s'+a.dataset.s).scrollIntoView({behavior:'smooth'})});
   b.querySelector('#toCards').onclick=()=>{setTab('cards');window.scrollTo({top:0})};
@@ -297,21 +298,55 @@ function renderHistory(){
    S={known:{},best:{},last:1,verbs:0,hist:{},qmiss:{},vmiss:{},days:{},log:[]};save();msg('All progress erased.');setTimeout(renderHistory,600)}}
 }
 
+
+/* ---------- topics ---------- */
+const TOPICS=[];UNITS.forEach(u=>u.sections.forEach((s,i)=>TOPICS.push({u,i,h:s.h,words:((window.TOPIC_WORDS||{})[u.id+'|'+s.h]||'')+' '+s.h,href:`topic-${u.id}-${i}`})));
+(window.TOOL_TOPICS||[]).forEach(t=>TOPICS.push({u:null,h:t[0],words:t[1]+' '+t[0],href:t[2]}));
+function topicHits(q){const w=q.toLowerCase().split(/[\s/]+/).filter(Boolean);if(!w.length)return TOPICS;
+ const tok=s=>s.toLowerCase().split(/[^a-z0-9'-]+/).filter(Boolean);
+ return TOPICS.map(t=>{const ws=tok(t.words);let sc=0;for(const x of w){if(ws.includes(x))sc+=3;else if(ws.some(y=>y.startsWith(x)))sc+=1;else if(x.length>4&&x.endsWith('s')&&ws.some(y=>y.startsWith(x.slice(0,-1))))sc+=2;else return null}
+  const pos=Math.min(...w.map(x=>{const k=ws.findIndex(y=>y.startsWith(x));return k<0?99:k}));return[t,sc+1/(2+pos)]}).filter(Boolean).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+const topicChip=t=>{const n=t.u?deck(t.u).filter(c=>c.s===t.i).length:0;return `<a class="tchip" href="#${t.href}" style="--c:${t.u?t.u.c:'#4c6a85'}"><b>${esc(t.h)}</b><small>${t.u?`Unit ${t.u.id} · ${n} cards`:'Toolkit'}</small></a>`};
+function renderTopics(){
+ const draw=q=>{const hits=topicHits(q);const box=$('#tgrid');
+  if(q.trim()){box.innerHTML=hits.length?`<div class="tchips">${hits.map(topicChip).join('')}</div>`:`<p class="muted">No topic matches “${esc(q)}”. Try a word like articles, passive, if, gerund or modal.</p>`;return}
+  box.innerHTML=UNITS.map(u=>`<div class="tgroup"><h3 style="color:${u.c}">Unit ${u.id} · ${esc(u.title)}</h3><div class="tchips">${TOPICS.filter(t=>t.u===u).map(topicChip).join('')}</div></div>`).join('')+`<div class="tgroup"><h3>Toolkit</h3><div class="tchips">${TOPICS.filter(t=>!t.u).map(topicChip).join('')}</div></div>`};
+ const inp=$('#tq');inp.oninput=()=>draw(inp.value);draw(inp.value);
+}
+let tpTab='rules';
+function renderTopic(uid,si){
+ const u=UNITS[uid-1],s=u&&u.sections[si];if(!s){location.hash='topics';return}
+ $('#v-topic').style.setProperty('--u',u.c);document.documentElement.style.setProperty('--u',u.c);
+ const d=deck(u).filter(c=>c.s===si),kn=d.filter(c=>S.known[c.id]).length;
+ const sib=u.sections.map((x,j)=>`<a href="#topic-${u.id}-${j}" ${j===si?'aria-current="page"':''}>${esc(x.h)}</a>`).join('');
+ $('#tphead').innerHTML=`<div class="wrap"><div><p style="margin:0 0 6px;opacity:.9">Topic · <a href="#unit-${u.id}" style="color:#fff">Unit ${u.id}: ${esc(u.title)}</a></p><h1>${esc(s.h)}</h1><p>${s.rules.length} rules · ${d.length} flashcards · ${kn} learned</p></div></div>`;
+ addPat($('#tphead'),uid*31+si*7,.24);
+ $('#tpsib').innerHTML=sib;
+ $$('#tptabs button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.t===tpTab);x.onclick=()=>{tpTab=x.dataset.t;renderTopic(uid,si)}});
+ const b=$('#tpbody');activePlayer=null;
+ if(tpTab==='rules'){b.innerHTML=s.rules.map(r=>`<div class="rule"><h3>${esc(r[0])}</h3><div>${r[1]?`<p>${esc(r[1])}</p>`:''}${r[2]?`<div class="ex">${esc(r[2])}</div>`:''}</div></div>`).join('')+`<p style="margin-top:24px"><button class="btn pri" id="tpgo">Practise these ${d.length} flashcards</button></p>`;
+  b.querySelector('#tpgo').onclick=()=>{tpTab='cards';renderTopic(uid,si);window.scrollTo({top:0})}}
+ else activePlayer=Player(b,()=>d,{showUnit:false,onChange:()=>{}});
+}
+
 /* ---------- search ---------- */
 const INDEX=[];
-UNITS.forEach(u=>{u.sections.forEach((s,si)=>s.rules.forEach(r=>INDEX.push({t:r[0],d:`${r[1]} ${r[2]}`,w:`Unit ${u.id} · ${s.h}`,h:`unit-${u.id}`,tab:'rules'})));
- u.cards.forEach(c=>INDEX.push({t:c[0],d:c[1],w:`Unit ${u.id} · flashcard`,h:`unit-${u.id}`,tab:'cards'}));
+UNITS.forEach(u=>{u.sections.forEach((s,si)=>s.rules.forEach(r=>INDEX.push({t:r[0],d:`${r[1]} ${r[2]}`,w:`Unit ${u.id} · ${s.h}`,h:`topic-${u.id}-${si}`})));
+ ((window.CARDS&&CARDS[u.id])||[]).forEach(c=>INDEX.push({t:c[0],d:c[1]+' '+c[2],w:`Unit ${u.id} · ${u.sections[c[3]].h} · flashcard`,h:`topic-${u.id}-${c[3]}`}));
  u.mistakes.forEach(m=>INDEX.push({t:m[1],d:`Not: ${m[0]} — ${m[2]}`,w:`Unit ${u.id} · common mistake`,h:`unit-${u.id}`,tab:'mist'}))});
 PHRASAL.forEach(p=>INDEX.push({t:p[0],d:p[1],w:'Phrasal verb',h:'toolkit-phrasal'}));
 IRREG.forEach(v=>INDEX.push({t:v.join(' – '),d:'Irregular verb',w:'Irregular verbs',h:'toolkit-verbs'}));
 Object.entries(PREPS).forEach(([g,l])=>l.forEach(x=>INDEX.push({t:x,d:g,w:'Prepositions',h:'toolkit-preps'})));
 let pendingTab=null;
 function renderSearch(q){
- const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+ const words=q.toLowerCase().split(/\s+/).filter(Boolean).map(w=>w.length>4&&w.endsWith('s')?w.slice(0,-1):w);
  const hits=INDEX.filter(it=>{const s=(it.t+' '+it.d).toLowerCase();return words.every(w=>s.includes(w))}).slice(0,80);
  const hl=s=>{let o=esc(s);words.forEach(w=>{o=o.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')});return o};
- $('#shead').textContent=hits.length?`${hits.length}${hits.length===80?'+':''} results for “${q}”`:`Nothing found for “${q}”`;
- $('#sres').innerHTML=hits.length?hits.map((h,i)=>`<a href="#${h.h}" data-i="${i}"><b>${hl(h.t)}</b><small>${esc(h.w)}</small><span class="muted">${hl(h.d)}</span></a>`).join(''):`<p class="muted">Try a shorter word, a tense name (“past perfect”) or a phrasal verb (“give up”).</p>`;
+ const th=topicHits(q).slice(0,12);
+ $('#stopics').innerHTML=th.length?`<h3 class="sub">Topics</h3><div class="tchips">${th.map(topicChip).join('')}</div><h3 class="sub">Rules, cards and words</h3>`:'';
+ $('#shead').textContent=hits.length||th.length?`Results for “${q}”`:`Nothing found for “${q}”`;
+ $$('#stopics a').forEach(a=>a.onclick=()=>{$('#q').value=''});
+ $('#sres').innerHTML=hits.length?hits.map((h,i)=>`<a href="#${h.h}" data-i="${i}"><b>${hl(h.t)}</b><small>${esc(h.w)}</small><span class="muted">${hl(h.d)}</span></a>`).join(''):(th.length?'':`<p class="muted">Try a shorter word, a tense name (“past perfect”) or a phrasal verb (“give up”).</p>`);
  $$('#sres a').forEach(a=>a.onclick=()=>{pendingTab=hits[a.dataset.i].tab||null;$('#q').value=''});
 }
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>1){show('search');renderSearch(v)}else if(!v)route()},180)});
@@ -323,6 +358,8 @@ function route(){
  document.documentElement.style.removeProperty('--u');
  if((m=h.match(/^unit-(\d+)$/))&&UNITS[m[1]-1]){show('unit');const t=pendingTab;pendingTab=null;if(!curU||curU.id!=+m[1])curTab='rules';renderUnit(+m[1],t||curTab);window.scrollTo({top:0})}
  else if(h==='review'){show('review');renderReview()}
+ else if((m=h.match(/^topic-(\d+)-(\d+)$/))){show('topic');renderTopic(+m[1],+m[2]);window.scrollTo({top:0})}
+ else if(h==='topics'){show('topics');activePlayer=null;renderTopics()}
  else if(h==='history'){show('history');activePlayer=null;renderHistory()}
  else if((m=h.match(/^toolkit(?:-(\w+))?$/))){show('toolkit');renderToolkit(m[1]||tkTab)}
  else{show('home');activePlayer=null;renderHome()}

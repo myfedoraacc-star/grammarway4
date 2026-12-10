@@ -156,12 +156,13 @@ html{scrollbar-color:color-mix(in srgb,var(--u) 55%,transparent) transparent;scr
  <a class="brand" href="#home"><i>4</i><span>Grammarway route</span></a>
  <nav class="nav" aria-label="Main">
   <a href="#home" data-n="home">Route</a>
+  <a href="#topics" data-n="topics">Topics</a>
   <a href="#review" data-n="review">Mixed review</a>
   <a href="#toolkit" data-n="toolkit">Toolkit</a>
   <a href="#history" data-n="history">History</a>
  </nav>
  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-  <input id="q" type="search" placeholder="Search rules, words, verbs…" aria-label="Search everything" autocomplete="off"></label>
+  <input id="q" type="search" placeholder="Search a topic, rule or word…" aria-label="Search everything" autocomplete="off"></label>
 </div></header>
 
 <style>
@@ -366,8 +367,36 @@ mark{background:#ffe27a;color:#18213a;border-radius:3px}
  <div class="uhead" style="--u:#5a4fcf"><div class="wrap" style="grid-template-columns:1fr"><div><h1>Your history</h1><p>Every card, quiz answer and verb you've tried, saved in this browser. Find what you keep getting wrong and practise just that.</p></div></div></div>
  <div class="wrap band" id="hbody"></div>
 </section>
+
+<style>
+.front .ctx{font-size:15px;font-weight:700;opacity:.9;margin-top:18px}
+.front .q{font-size:clamp(21px,3vw,30px)}
+.front small{font-size:14px}
+.study{margin-left:auto;font:700 14px/1 "Atkinson Hyperlegible",sans-serif;color:var(--u);text-decoration:none;padding:8px 12px;border:2px solid color-mix(in srgb,var(--u) 40%,transparent);border-radius:99px;white-space:nowrap}
+.study:hover{background:color-mix(in srgb,var(--u) 10%,transparent)}
+.tchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tchip{display:block;padding:12px 14px 12px 18px;border-radius:12px;border:1px solid var(--line);border-left:6px solid var(--c);background:color-mix(in srgb,var(--paper) 92%,transparent);text-decoration:none;color:var(--ink)}
+.tchip:hover{border-color:var(--c)}
+.tchip b{display:block;line-height:1.3}.tchip small{color:var(--mute);font-size:13px}
+.tgroup{margin-bottom:26px}.tgroup h3{font-size:19px;margin-bottom:10px}
+h3.sub{font-size:18px;margin:6px 0 10px;color:var(--mute)}
+#stopics .tchips{margin-bottom:22px}
+.tpsib{display:flex;gap:8px;padding:14px 0 6px}
+.tpsib a{flex:none;padding:8px 12px;border-radius:99px;background:color-mix(in srgb,var(--u) 10%,var(--paper));color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+.tpsib a[aria-current]{background:var(--u);color:#fff}
+</style>
+<section class="view" id="v-topics" hidden>
+ <div class="uhead" style="--u:#0e8c7f"><div class="wrap" style="grid-template-columns:1fr"><div><h1>Topics</h1><p>Every grammar point in the book. Type a topic, such as articles, passive, if-clauses or gerunds, then study just that.</p></div></div></div>
+ <div class="wrap band"><input id="tq" class="vin" type="search" placeholder="Find a topic, e.g. articles" aria-label="Find a topic" style="max-width:420px;margin-bottom:22px"><div id="tgrid"></div></div>
+</section>
+<section class="view" id="v-topic" hidden>
+ <div class="uhead" id="tphead"></div>
+ <div class="wrap"><nav class="tpsib scroll" id="tpsib" aria-label="Other topics in this unit"></nav>
+  <div class="tabs scroll" role="tablist" id="tptabs"><button role="tab" data-t="rules">Rules</button><button role="tab" data-t="cards">Flashcards</button></div>
+  <div id="tpbody" style="padding-bottom:60px"></div></div>
+</section>
 <section class="view" id="v-search" hidden>
- <div class="wrap band"><h2 class="sec" id="shead">Search</h2><div class="results" id="sres"></div></div>
+ <div class="wrap band"><h2 class="sec" id="shead">Search</h2><div id="stopics"></div><div class="results" id="sres"></div></div>
 </section>
 </main>
 
@@ -1026,7 +1055,7 @@ UNITS.push({
    ["this/these","→ that/those (or the before a noun).","this week → that week"],
    ["now, today, tonight","→ then/immediately, that day, that night.","'I'm busy today.' → She said she was busy that day."],
    ["yesterday, tomorrow","→ the day before / the previous day; the next / following day.","'See you tomorrow.' → He said he'd see me the next day."],
-   ["last week / next week","→ the week before; the week after / the following week.",""],
+   ["last week / next week","→ the week before; the week after / the following week.","'We met last week.' → She said they had met the week before."],
    ["ago, here","→ before; there.","'two days ago' → two days before"]
   ]},
   {h:"say vs tell", rules:[
@@ -1353,7 +1382,7 @@ UNITS.push({
    ["own","my own / of my own / on my own (= alone).","I want a room of my own."],
    ["its vs it's","its = possessive; it's = it is / it has.","The dog wagged its tail."],
    ["'s / ' / of","'s for people and animals, time expressions; of for things; double possessive: a friend of mine.","Tom's car, a week's holiday, the roof of the house"],
-   ["Shared vs separate","Ann and Bob's house (shared); Ann's and Bob's houses (separate).",""],
+   ["Shared vs separate","One 's on the last name = shared; 's on each name = separate.","Ann and Bob's house (they share it). Ann's and Bob's houses (two houses)."],
    ["Places","the baker's, the doctor's, Mary's (house).","I'm at the dentist's."]
   ]},
   {h:"Reflexive and emphatic pronouns", rules:[
@@ -1385,7 +1414,7 @@ UNITS.push({
    ["most / some / many … of + the/my/these","Of before determiners.","Most of my friends drive."],
    ["both / neither / either","Two people or things. neither of + plural noun: singular or plural verb.","Neither of us knows / know."],
    ["all / none / whole","all (3+), none (negative), whole (singular, with the/a/my).","He ate the whole cake."],
-   ["all vs every","all day (the whole day) vs every day (each day).",""]
+   ["all vs every","all day = the whole of one day; every day = each day, again and again.","I worked all day. I work every day."]
   ]},
   {h:"other / another / the other", rules:[
    ["another","One more, or a different one (singular).","Another coffee? Another few days."],
@@ -1590,6 +1619,331 @@ window.SPELLING = [
  ["Comparatives","One syllable: double consonant after short vowel (big → bigger). -e → -r/-st (nice → nicer). Consonant + y → -ier/-iest."]
 ];
 
+// Key-point flashcards: [clear question, answer, example, section index in that unit]
+// Order matches the earlier cards so saved progress (ids u{unit}c{i}) still lines up.
+window.CARDS = {
+1:[
+ ["What are the five main uses of the present simple?","Permanent states and routines; general truths; timetables and programmes; commentaries, reviews and stories; instructions or directions.","The museum opens at 9. (timetable) Water boils at 100°C. (truth)",0],
+ ["What does the present continuous with always or constantly express?","An action that happens very often and annoys the speaker.","He's always borrowing my charger without asking!",1],
+ ["When do you choose the present perfect instead of the past simple?","Present perfect: the time isn't stated, the period isn't finished, or the result matters now. Past simple: a finished action at a stated past time.","I've lost my keys. / I lost my keys yesterday.",7],
+ ["What's the difference between “I've written four emails” and “I've been writing emails all morning”?","The present perfect stresses how many (the result); the present perfect continuous stresses how long (the duration).","I've read 50 pages. / I've been reading for two hours.",3],
+ ["Which four verbs mean the same in the present perfect and the present perfect continuous?","live, work, teach, feel","She has taught / has been teaching here since 2010.",3],
+ ["What's the difference between “I think” and “I'm thinking”?","I think = I believe (a state). I'm thinking = I'm considering (an action in progress).","I think it's a great idea. I'm thinking about changing jobs.",5],
+ ["What's the difference between “He is rude” and “He is being rude”?","is rude = his usual character. is being rude = how he's behaving right now, which isn't typical.","She's normally polite, but she's being very rude tonight.",5],
+ ["What are the four uses of the past continuous?","An action in progress at a past time; a longer action interrupted by a shorter one; two actions happening at the same time; the background of a story.","I was cooking when the lights went out.",6],
+ ["When do we use the past perfect continuous?","For the duration of an action up to another past moment, or for a past action whose result was visible later in the past.","Her eyes were red — she had been crying for an hour.",6],
+ ["Can you use would for past states, the way you use used to?","No. used to works for past habits and states; would works only for repeated past actions.","We used to have a dog. (NOT would have) Every Sunday we would visit Grandma.",8],
+ ["What's the difference between “be used to” and “get used to”?","be used to = already accustomed. get used to = becoming accustomed. Both take a noun or -ing.","I'm used to the cold. I'm slowly getting used to waking up early.",8],
+ ["For a prediction, when do you use will and when be going to?","will = a prediction based on opinion or belief. going to = a prediction based on evidence you can see now.","I think it'll be sunny. Look at those clouds — it's going to rain.",9],
+ ["For a decision, when do you use will and when be going to?","will = decided at the moment of speaking. going to = decided before speaking (a plan).","“The phone's ringing.” “I'll get it.” / I'm going to sell my car.",9],
+ ["How can the future continuous make a question more polite?","It asks about someone's plans without sounding like a request.","Will you be using the car tonight? (I'd like to borrow it.)",9],
+ ["Which time expressions go with the future perfect, and which one works only in negatives?","by, by then, by the time, before. until/till only in negative sentences.","I'll have finished by Friday. I won't have finished until Friday.",9],
+ ["Which tense follows when, as soon as, until, before and if when you talk about the future?","The present simple or present perfect — never will.","I'll call you as soon as I land. (NOT will land)",10],
+ ["What does “be bound to” mean?","It's certain to happen in the future.","Take a coat — it's bound to get cold tonight.",11],
+ ["How do you talk about a plan you had in the past that didn't happen?","was going to / was about to / was on the point of + -ing (the future in the past).","I was going to call you, but my battery died.",11],
+ ["Where do adverbs of frequency go in a sentence?","Before the main verb, but after be, auxiliaries and modals. In short answers, before the auxiliary.","She often walks to work. He is never late. “Do you swim?” “Yes, I usually do.”",4],
+ ["When can the present simple refer to the future?","For timetables and programmes.","The match starts at 8 tomorrow.",0]
+],
+2:[
+ ["How do you form the perfect infinitive, and what does it show?","(to) have + past participle. The action happened before the main verb.","He seems to have left early.",0],
+ ["Name eight verbs followed by the to-infinitive.","agree, decide, expect, hope, plan, promise, refuse, manage","They refused to pay the bill.",2],
+ ["Name eight verbs followed by the -ing form.","admit, avoid, consider, deny, enjoy, finish, mind, suggest","She suggested taking a taxi.",3],
+ ["What's the difference between “I like swimming” and “I'd like to swim”?","like + -ing = general enjoyment. would like + to-infinitive = a specific wish now.","I like cooking. I'd like to cook for you on Saturday.",3],
+ ["What form follows “look forward to”, and why?","The -ing form, because “to” is a preposition here.","I'm looking forward to seeing you.",3],
+ ["What's the difference between “I saw him cross the road” and “I saw him crossing the road”?","Bare infinitive = you saw the whole action. -ing = you saw part of it, in progress.","I watched her run the race. I watched her running past the window.",3],
+ ["What happens to make + bare infinitive in the passive?","It becomes be made + to-infinitive.","They made me wait. → I was made to wait.",4],
+ ["What's the difference between “remember to do” and “remember doing”?","remember to = don't forget a task. remember -ing = recall a past memory.","Remember to lock the door. I remember locking it.",6],
+ ["What's the difference between “stop to do” and “stop doing”?","stop to = pause in order to do something else. stop -ing = quit the activity.","He stopped to buy water. He stopped buying fizzy drinks.",6],
+ ["What's the difference between “try to do” and “try doing”?","try to = make an effort. try -ing = do it as an experiment.","I tried to open the jar. Try running it under hot water.",6],
+ ["When do we use “regret to”?","In formal announcements of bad news, with say, tell or inform.","We regret to inform you that the flight is cancelled.",6],
+ ["What's the difference between “mean to do” and “mean doing”?","mean to = intend. mean -ing = involve.","I didn't mean to upset you. Saving money means cooking at home.",6],
+ ["What form do advise, allow and permit take when there's no object?","The -ing form.","They don't allow smoking here. BUT: They don't allow us to smoke.",7],
+ ["What does “need + -ing” mean?","Something needs to be done to it — a passive meaning.","The grass needs cutting. (= needs to be cut)",7],
+ ["What's the difference between too and enough, and where does enough go?","too = more than needed (negative). enough = as much as needed (positive). enough goes after adjectives and before nouns.","It's too hot to sleep. She's old enough to drive. We have enough chairs.",8],
+ ["Which preposition goes after character adjectives like kind or clever: “It was kind ___ you”?","of","It was kind of you to wait for me.",2],
+ ["What does “only + to-infinitive” show?","An unexpected, often disappointing result.","We rushed to the station, only to find the train had left.",2],
+ ["What's the difference between -ed and -ing adjectives?","-ed describes how someone feels. -ing describes the thing that causes the feeling.","The lecture was boring, so I was bored.",9],
+ ["What does “Having + past participle” at the start of a sentence show?","That this action finished before the next one.","Having finished her homework, she went out.",9],
+ ["How do you add a different subject to an infinitive after adjectives like easy or important?","for + person + to-infinitive.","It's important for everyone to vote.",5]
+],
+3:[
+ ["In what order do adjectives go before a noun?","Opinion, size, age, shape, colour, origin, material, purpose, then the noun.","a lovely little old French wooden jewellery box",0],
+ ["Why do we say “a ten-minute walk” and not “a ten-minutes walk”?","In compound adjectives, number + noun stays singular.","a two-week holiday, a five-star hotel",0],
+ ["What's the difference between gold and golden?","gold = made of gold. golden = looks like gold.","a gold watch / golden autumn leaves",0],
+ ["Which adjectives can only come after a verb, never before a noun?","afraid, alike, alive, alone, ashamed, asleep, ill, glad","The baby is asleep. (NOT an asleep baby)",0],
+ ["Which adjectives can only come before a noun?","chief, elder, eldest, former, indoor, outdoor, main, only, upper","my elder brother, the main entrance",0],
+ ["What does “the + adjective” mean, and which verb form follows it?","A group of people; it takes a plural verb.","The rich are getting richer.",0],
+ ["How do you make an adverb from friendly, lovely or silly?","You can't add -ly; use “in a friendly way / manner”.","She smiled at me in a friendly way.",1],
+ ["What's the difference between hard and hardly?","hard = with a lot of effort. hardly = almost not.","He works hard. He hardly sleeps.",1],
+ ["What's the difference between late and lately?","late = not on time. lately = recently.","She arrived late. Have you seen him lately?",1],
+ ["What's the difference between high and highly?","high = at a great height. highly = very much.","The kite flew high. This book is highly recommended.",1],
+ ["What's the difference between near and nearly?","near = close by. nearly = almost.","We live near the park. I nearly missed the bus.",1],
+ ["Which words can strengthen a comparative?","much, far, a lot, even, a bit, a little, slightly — but not very.","This phone is much faster than my old one.",3],
+ ["Which phrase strengthens a superlative?","by far","It's by far the best pizza in town.",3],
+ ["What's the difference between elder and older?","elder = family members, only before a noun. older = general, and used with than.","my elder sister / She's older than me.",2],
+ ["What does further mean as an adjective?","more, additional","For further information, call this number.",2],
+ ["How do you show that two things change together?","the + comparative, the + comparative","The more you practise, the better you get.",4],
+ ["What's the difference between like and as?","like = similar to. as = in the role or job of.","He sings like a professional. She works as a nurse.",5],
+ ["In what order do adverbs of manner, place and time go?","Manner, then place, then time.","She sang beautifully at the concert last night.",1]
+],
+4:[
+ ["Which common nouns are uncountable in English?","advice, information, luggage, furniture, news, research, hair, weather, accommodation, equipment","Can you give me some advice? (NOT an advice)",1],
+ ["How do you count bread, soap and advice?","a loaf of bread, a bar of soap, a piece of advice","I bought two loaves of bread.",1],
+ ["What's the difference between “a glass” and “glass”?","a glass = something you drink from. glass = the material.","Pour it into a glass. The table is made of glass.",1],
+ ["What's the plural of mother-in-law?","mothers-in-law — the plural goes on the first noun.","Both my brothers-in-law are doctors.",2],
+ ["Do physics, news and measles take a singular or plural verb?","Singular.","The news is good. Physics is my favourite subject.",3],
+ ["Do police, people and clothes take a singular or plural verb?","Plural.","The police are on their way.",3],
+ ["When is it “the team is” and when “the team are”?","is = the group as one unit. are = the individual members.","The team is the best in the league. The team are arguing about tactics.",3],
+ ["Which article do we use in rates and prices, like “£5 ___ kilo”?","a / an","Apples cost £2 a kilo. I swim three times a week.",4],
+ ["Do rivers, seas and mountain ranges take “the”?","Yes.","the Danube, the Pacific, the Andes",5],
+ ["Do lakes, single mountains and continents take “the”?","No.","Lake Baikal, Mount Everest, Asia",5],
+ ["What's the difference between “go to school” and “go to the school”?","No article = for its main purpose (to study). the = visiting the building.","She goes to school by bus. Her mum went to the school to meet the teacher.",5],
+ ["Which nationalities take “the” for the whole people?","Those ending in -sh, -ch or -ese.","the Spanish, the French, the Chinese",5],
+ ["Which negative prefix goes before words starting with l, with r, and with p, m or b?","il- before l; ir- before r; im- before p, m, b.","illegal, irregular, impossible",6],
+ ["What's the difference between the suffixes -er and -ee?","-er = the person who does the action. -ee = the person who receives it.","employer / employee, interviewer / interviewee",6],
+ ["Which nouns are the same in the singular and the plural?","sheep, deer, fish, aircraft, species, series, means","One sheep was lost; ten sheep were found.",0],
+ ["Do shops or banks named after their founder, ending in -s or -'s, take “the”?","No.","Harrods, Lloyds Bank, McDonald's",5]
+],
+5:[
+ ["What's the difference between could and was able to in the past?","could = general past ability. was able to = managed to do it on one occasion.","I could swim at five. Despite the waves, he was able to reach the shore.",1],
+ ["What's the difference between must and have to?","must = the speaker decides it's necessary. have to = a rule or someone else decides.","I must call Mum tonight. I have to wear a uniform at work.",2],
+ ["What's the difference between “didn't need to” and “needn't have”?","didn't need to = it wasn't necessary (so probably not done). needn't have + past participle = it wasn't necessary, but it was done.","I didn't need to queue. / You needn't have cooked — I've eaten.",2],
+ ["What's the difference between “must be” and “can't be” when guessing?","must be = I'm sure it's true. can't be = I'm sure it isn't true.","She must be tired. That can't be Tom — he's in Paris.",3],
+ ["How do you make a confident guess about the past?","must have + past participle (sure it happened); can't have + past participle (sure it didn't).","The streets are wet. It must have rained.",3],
+ ["What does “could have + past participle” mean?","Something was possible but didn't happen.","Be careful — you could have fallen!",3],
+ ["What does should mean in “They should be here by now”?","Probably — it's what we expect.","The parcel should arrive tomorrow.",3],
+ ["Can you give permission with could?","No. Ask with could, but give permission with can or may.","“Could I borrow your pen?” “Yes, you can.”",4],
+ ["Can you refuse permission with couldn't?","No. Use can't, mustn't or may not.","“Could I park here?” “Sorry, you can't.”",4],
+ ["What's the difference between may and be allowed to?","may = asking for or giving permission. be allowed to = what rules or laws permit.","May I come in? Students are allowed to use the library.",4],
+ ["How do you make a polite request?","Could you…? or Would you…?","Could you open the window, please?",5],
+ ["Which modal do you use to offer help in a question?","Shall I…?","Shall I carry that bag for you?",5],
+ ["What does “should have + past participle” express?","Criticism or regret about a past action.","You should have told me you were ill.",5],
+ ["What does “be supposed to” mean?","It's expected or arranged — often it doesn't happen.","I'm supposed to be revising, but I'm watching TV.",6],
+ ["What does “be to + infinitive” express?","A formal order or official arrangement.","You are to report to reception at 9.",6],
+ ["Which modal isn't used in questions about possibility?","may — use can, could or might instead.","Who could that be at the door? (NOT may)",3],
+ ["What's the difference between mustn't and don't have to?","mustn't = it's forbidden. don't have to = it isn't necessary.","You mustn't smoke here. You don't have to come if you're busy.",2]
+],
+6:[
+ ["How do you form the passive?","be in the right tense + past participle.","The bridge was built in 1890.",0],
+ ["What's the passive of the present continuous?","is / are being + past participle.","The road is being repaired.",0],
+ ["What's the passive of the present perfect?","has / have been + past participle.","The tickets have been sold.",0],
+ ["When do you use by and when with in a passive sentence?","by + the person or thing that did it. with + a tool or material.","The cake was made by Leo with fresh cream.",2],
+ ["Which verbs have no passive?","Verbs with no object, and have (possess), fit, suit, resemble, lack.","She has a car. (NOT A car is had by her)",2],
+ ["What's the passive of “They made him go”?","He was made to go.","The kids were made to tidy their rooms.",3],
+ ["What's the passive of “They let me in”?","I was allowed in. (let has no normal passive)","We were allowed to leave early.",3],
+ ["How do you change “It is said that he is rich” into a personal passive?","He is said to be rich.","She is thought to be the best player.",3],
+ ["How do you make a personal passive about a past event?","subject + is believed / said / thought + to have + past participle.","The thief is believed to have escaped.",3],
+ ["What does “have something done” mean?","Someone else does a service for you.","I had my hair cut yesterday.",4],
+ ["What else can “have something done” describe?","Something bad that happened to you.","He had his phone stolen on the train.",4],
+ ["What's the difference between get and be in the passive?","get is informal and often used for accidents or unexpected events.","Two people got hurt in the crash.",0],
+ ["How do you form the passive with modals?","modal + be + past participle; for the past, modal + have been + past participle.","It must be done today. It should have been checked.",3],
+ ["What happens to the preposition when you make “look after the baby” passive?","It stays after the verb.","The baby is looked after by her gran.",3]
+],
+7:[
+ ["In reported speech, what does the present perfect change to?","The past perfect.","“I've finished.” → She said she had finished.",1],
+ ["In reported speech, what do will, can and may change to?","would, could, might","“I'll help.” → He said he would help.",1],
+ ["Which modals don't change in reported speech?","would, could, might, should, ought to","“You should rest.” → She said I should rest.",1],
+ ["In reported speech, what does “tomorrow” become?","the next day / the following day","“I'll call tomorrow.” → He said he'd call the next day.",3],
+ ["In reported speech, what does “yesterday” become?","the day before / the previous day","“I saw her yesterday.” → He said he had seen her the day before.",3],
+ ["In reported speech, what does “ago” become?","before","“I moved here two years ago.” → She said she had moved there two years before.",3],
+ ["What's the difference between say and tell?","tell always needs a person (tell me). say doesn't (say, or say to me).","She told me she was tired. She said she was tired.",4],
+ ["How do you report a yes/no question?","asked + if/whether + statement word order.","“Are you ready?” → He asked if I was ready.",5],
+ ["How do you report “Where is the bank?”","Keep the question word and use statement word order.","He asked where the bank was.",5],
+ ["How do you report a command?","told + person + (not) to + infinitive.","“Sit down!” → She told us to sit down.",6],
+ ["What follows suggest in reported speech?","-ing or a that-clause — never to + infinitive.","“Let's go out.” → He suggested going out.",6],
+ ["Which reporting verbs take object + to-infinitive?","advise, ask, beg, invite, order, remind, warn","She reminded me to bring my passport.",7],
+ ["Which reporting verbs take the -ing form?","accuse sb of, apologise for, deny, insist on, admit (to)","He apologised for being late.",7],
+ ["When can you report without changing the tense?","When the reporting verb is in the present, for general truths, or when it's still true.","The teacher said the Earth goes round the Sun.",2],
+ ["What happens to Type 2 and Type 3 conditionals in reported speech?","Nothing — they don't change.","“If I had time, I'd help.” → He said if he had time, he'd help.",1]
+],
+8:[
+ ["What does a cleft sentence with “It was … who/that” do?","It puts emphasis on one part of the sentence.","It was Maya who found the keys.",0],
+ ["How do you emphasise an action or thing with what?","What + clause + is/was + the focus.","What I need is a long holiday.",0],
+ ["How do you use emphatic do?","do / does / did + bare infinitive, in the present or past simple and in commands.","I did lock the door — I'm sure! Do sit down.",0],
+ ["What do whoever and whatever express in a question?","Surprise, sometimes annoyance. (Not with why — use why on earth.)","Whoever told you that?",0],
+ ["What's the word order after “No sooner”?","No sooner + had + subject + past participle … than …","No sooner had I sat down than the phone rang.",1],
+ ["What's the word order after “Hardly”?","Hardly + had + subject + past participle … when …","Hardly had we left when it started to rain.",1],
+ ["What's the word order with “Not only” at the start?","Not only + auxiliary + subject … but … also …","Not only did he win, but he also broke the record.",1],
+ ["After “Only when” at the start, where does the inversion go?","In the main clause, not straight after only when.","Only when I got home did I notice the hole.",1],
+ ["What does “Should you…” mean at the start of a sentence?","If you should… — a Type 1 conditional without if.","Should you need help, just call me.",1],
+ ["What does “Were I…” mean at the start of a sentence?","If I were… — a Type 2 conditional without if.","Were I you, I'd accept the offer.",1],
+ ["What does “Had I known…” mean at the start of a sentence?","If I had known… — a Type 3 conditional without if.","Had I known, I would have helped.",1],
+ ["When do you invert after a place expression like “Down came…”?","When the subject is a noun — not when it's a pronoun.","Down came the rain. (BUT: Down it came.)",1],
+ ["What does “Little did she know” mean?","She didn't know at all — inversion after Little.","Little did she know that he was planning a surprise.",1],
+ ["What's the word order after “Under no circumstances”?","Inversion: Under no circumstances + auxiliary + subject + verb.","Under no circumstances should you open this door.",1]
+],
+9:[
+ ["What is a Type 0 conditional, and how is it formed?","if + present simple, present simple — for things that are always true.","If you heat ice, it melts.",0],
+ ["What is a Type 1 conditional, and how is it formed?","if + present, will / can / imperative — for real or likely future situations.","If it rains, we'll stay at home.",0],
+ ["What is a Type 2 conditional, and how is it formed?","if + past simple, would + infinitive — for unreal present or unlikely future situations.","If I had more money, I'd travel the world.",0],
+ ["What is a Type 3 conditional, and how is it formed?","if + past perfect, would have + past participle — for an unreal past.","If I had studied, I would have passed.",0],
+ ["What does a mixed conditional with a past condition and a present result look like?","if + past perfect, would + infinitive.","If I'd saved money, I'd be rich now.",0],
+ ["What does unless mean?","if not","Unless you hurry, you'll miss the bus.",1],
+ ["What do provided and as long as express?","A strong condition: only if.","You can borrow my car as long as you're careful.",1],
+ ["What's the difference between in case and if?","in case = a precaution before something might happen. if = a condition.","Take an umbrella in case it rains.",1],
+ ["What does “but for” mean?","if it weren't / hadn't been for","But for your help, I would have failed.",1],
+ ["What does “wish + past simple” express?","Regret about the present.","I wish I had a bigger flat.",3],
+ ["What does “wish + past perfect” express?","Regret about the past.","I wish I hadn't said that.",3],
+ ["What does “wish + would” express?","Annoyance, or wanting someone else to change.","I wish you would stop interrupting me.",3],
+ ["How do you wish for an ability you don't have?","I wish I could… — never I wish I would.","I wish I could speak Japanese.",3],
+ ["What form follows had better?","The bare infinitive (no to).","You'd better leave now.",4],
+ ["What follows “would rather” when the other person is different?","would rather + person + past simple.","I'd rather you stayed here tonight.",4],
+ ["How do you use prefer to compare two activities?","prefer + -ing + to + -ing","I prefer walking to driving.",4],
+ ["What follows “It's high time…”?","The past simple — it suggests it's a little late.","It's high time we left.",5]
+],
+10:[
+ ["What's the difference between until and by?","until = up to that point. by = not later than.","Wait until 5. Finish the report by 5.",0],
+ ["What's the difference between during and for?","during + which period. for + how long.","I slept during the film. I slept for two hours.",0],
+ ["What's the difference between such and so?","such (a/an) + adjective + noun. so + adjective or adverb.","It was such a nice day. It was so nice.",1],
+ ["What's the difference between because and because of?","because + a clause. because of + a noun.","We stayed in because it rained. We stayed in because of the rain.",2],
+ ["What's the difference between despite and although?","despite + noun or -ing. although + a clause.","Despite the rain, we went out. Although it rained, we went out.",4],
+ ["How do you use “in spite of / despite” with a full clause?","Add “the fact that”.","Despite the fact that it was late, we kept working.",4],
+ ["How is however punctuated?","It usually starts a new sentence and is followed by a comma.","The hotel was expensive. However, it was worth it.",4],
+ ["How do you express negative purpose with the same subject?","so as not to / in order not to + infinitive.","I wrote it down so as not to forget.",3],
+ ["What follows so that when you talk about the past?","could or would","He left early so that he could catch the train.",3],
+ ["How is for used as a linking word of reason?","It's formal and always comes after the main clause.","They were worried, for it was getting dark.",2],
+ ["What does whose show in a relative clause?","Possession.","That's the girl whose dog ran away.",5],
+ ["What's the difference between defining and non-defining relative clauses?","Defining = essential information, no commas, that is fine. Non-defining = extra information, commas, no that.","The book that I lent you… / My brother, who lives in Rome, …",5],
+ ["When can you leave out who, which or that?","When it's the object of the relative clause.","The film (that) we watched was great.",5],
+ ["What can which refer to besides a noun?","The whole previous clause.","He passed the exam, which surprised everyone.",5],
+ ["What can you use instead of where in a relative clause?","which / that + a preposition (in, at, on).","the house where I grew up = the house (that) I grew up in",5],
+ ["What does “apart from” mean?","except (for)","Everyone came apart from Joe.",6]
+],
+11:[
+ ["When do you use “there is” and when “it is”?","there is = something exists or is mentioned for the first time. it is = more details, weather, time or distance.","There's a letter for you. It's from your bank.",0],
+ ["What's the difference between its and it's?","its = possessive. it's = it is or it has.","The dog wagged its tail. It's raining.",1],
+ ["How do you complete “a friend of ___” for “my friend”?","mine — the double possessive.","She's an old friend of mine.",1],
+ ["What does “on my own” mean?","alone","I live on my own.",1],
+ ["What does “by + reflexive pronoun” mean?","Without help.","She built the shed by herself.",2],
+ ["Which verbs are not usually reflexive in English?","feel, relax, concentrate, meet","I feel tired. (NOT feel myself)",2],
+ ["What's the difference between each and every?","each = individually, for two or more. every = all of a group of three or more.","Each twin has a bike. Every student passed.",4],
+ ["What's the difference between few and a few?","few = not many (negative). a few = some (positive).","Few people came. A few friends helped me.",5],
+ ["What's the difference between little and a little?","little = not much (negative). a little = some (positive).","There's little time left. I have a little money.",5],
+ ["What's the difference between neither and either?","neither = not one and not the other. either = one or the other.","Neither answer is right. You can take either bus.",5],
+ ["What type of noun does whole go with?","Singular countable nouns, after the / a / my.","He ate the whole pizza.",5],
+ ["What's the difference between another and the other?","another = one more, or any different one. the other = the remaining one of two.","Have another biscuit. One sock is here — where's the other?",6],
+ ["What does “every other” mean?","every second one","We play tennis every other Saturday.",6],
+ ["How do you show possession with somebody else or anyone else?","Add 's to else.","I took someone else's coat by mistake.",4],
+ ["Which phrase do you use with verbs like pat, hit or kiss, followed by a body part?","verb + person + on/in + the + body part (not a possessive).","She patted him on the back.",1]
+],
+12:[
+ ["What is a subject question, and how is it formed?","The question word is the subject, so there's no do/does/did.","Who broke the window? What happened?",1],
+ ["What's the difference between what and which in questions?","what = open choice. which = choice from a limited set.","What music do you like? Which colour — red or blue?",1],
+ ["What does “What's he like?” ask about?","Character or personality, not appearance.","“What's your teacher like?” “Patient and funny.”",1],
+ ["What word order does an indirect question use?","Statement word order, with no do/does/did.","Do you know where she lives? (NOT where does she live)",2],
+ ["When do you say “So am I” and when “Neither am I”?","So = agreeing with a positive statement. Neither = agreeing with a negative one.","“I'm hungry.” “So am I.” “I'm not tired.” “Neither am I.”",3],
+ ["How do you give a negative answer with hope?","I hope not — never I don't hope so.","“Will it rain?” “I hope not.”",3],
+ ["What's the question tag for “I am right”?","aren't I?","I'm late, aren't I?",4],
+ ["What's the question tag for “Let's go”?","shall we?","Let's order a pizza, shall we?",4],
+ ["What's the question tag for “Nobody came”?","did they? — nobody makes the tag positive and uses they.","Nobody called, did they?",4],
+ ["What's the question tag for “Don't be late”?","will you?","Don't forget, will you?",4],
+ ["What's the difference between beside and besides?","beside = next to. besides = in addition to.","Sit beside me. Besides English, she speaks Arabic.",5],
+ ["What's the difference between affect and effect?","affect is a verb (to influence). effect is a noun (the result).","Stress affects sleep. The effects were clear.",5],
+ ["What's the difference between “on time” and “in time”?","on time = punctual, at the planned time. in time = early enough.","The train left on time. We arrived in time to eat.",5],
+ ["What's the difference between bring and take?","bring = towards the speaker. take = away from the speaker.","Bring me a glass. Take this to your teacher.",5],
+ ["Which common nouns go with make?","a mistake, a decision, money, a noise, an effort, a cake","I made a mistake in the test.",5],
+ ["Which common nouns go with do?","homework, the shopping, a favour, business, your best, the washing-up","Could you do me a favour?",5],
+ ["What's the difference between “at the end” and “in the end”?","at the end (of) = the final point of something. in the end = finally, after a lot of change.","at the end of the film / In the end, we stayed at home.",5],
+ ["What's the difference between “all ready” and “already”?","all ready = completely prepared. already = before now or sooner than expected.","We're all ready to go. I've already eaten.",5]
+]
+};
+
+// Extra search words for each topic (unit section). Section titles are searchable too.
+// Key: "unit|section title"  →  everyday words people might type.
+window.TOPIC_WORDS = {
+ "1|Present simple":"present simple tense habits routines facts timetable",
+ "1|Present continuous":"present continuous progressive tense now at the moment",
+ "1|Present perfect":"present perfect tense have done for since already yet ever never just",
+ "1|Present perfect continuous":"present perfect continuous progressive have been doing duration",
+ "1|Adverbs of frequency":"frequency always usually often sometimes never rarely seldom word order",
+ "1|State verbs":"state stative verbs non-continuous think know like see",
+ "1|Past simple vs past continuous vs past perfect":"past tenses past simple past continuous past perfect narrative story",
+ "1|Past simple vs present perfect":"past simple present perfect difference",
+ "1|used to / would / be used to / get used to":"used to would be used to get used to past habits",
+ "1|Future forms":"future will going to future continuous future perfect predictions plans",
+ "1|Time clauses and if/when":"time clauses as soon as until future after when",
+ "1|will / won't / shall and other future expressions":"shall will won't be about to be due to be bound to future in the past",
+ "2|Forms of the infinitive":"infinitive to perfect infinitive passive infinitive",
+ "2|Forms of the -ing form":"gerund -ing form having done",
+ "2|The to-infinitive is used…":"to infinitive verb patterns purpose",
+ "2|The -ing form is used…":"gerund gerunds -ing verb patterns look forward to",
+ "2|The bare infinitive is used…":"bare infinitive without to make let modal",
+ "2|Subject of the infinitive / -ing":"for someone to object pronoun possessive gerund",
+ "2|Verbs that change meaning":"remember forget stop try regret mean go on infinitive or gerund",
+ "2|Verbs with little or no change":"begin start continue advise allow need -ing",
+ "2|Too and enough":"too enough",
+ "2|Participles":"participle participles -ed -ing adjectives bored boring participle clauses having",
+ "3|Adjectives":"adjectives order of adjectives compound adjectives",
+ "3|Adverbs":"adverbs -ly hard hardly late lately manner",
+ "3|Comparatives and superlatives":"comparative superlative comparison -er -est more most irregular",
+ "3|Modifying comparisons":"much far a lot by far even slightly comparatives",
+ "3|Types of comparison":"as as the more the better twice as comparison",
+ "3|like vs as":"like as similarity role",
+ "4|Nouns":"nouns plural irregular plurals",
+ "4|Countable and uncountable":"countable uncountable nouns some much many quantity piece of",
+ "4|Compound nouns":"compound nouns plural",
+ "4|Singular or plural verb?":"subject verb agreement singular plural group nouns news police",
+ "4|a / an / one":"articles indefinite article a an one",
+ "4|the vs no article":"articles definite article the zero article no article place names",
+ "4|Word formation":"word formation prefixes suffixes negative prefix un in im il ir dis",
+ "5|How modals work":"modal modals modal verbs",
+ "5|Ability":"ability can could be able to modal",
+ "5|Obligation and necessity":"obligation necessity must have to need needn't mustn't modal",
+ "5|Logical assumptions and probability":"deduction probability must can't might may could modal guess",
+ "5|Permission":"permission can could may be allowed to modal",
+ "5|Requests, offers, suggestions, advice":"requests offers suggestions advice should ought would could shall modal",
+ "5|Expressions like modals":"be supposed to be to be likely to",
+ "6|Forming the passive":"passive voice be past participle get",
+ "6|When we use it":"passive voice why use",
+ "6|Active to passive":"active passive voice agent by with",
+ "6|Special passive patterns":"passive two objects it is said personal passive modal passive",
+ "6|Have something done":"causative have something done get something done",
+ "7|When tenses change":"reported speech indirect speech backshift",
+ "7|Tense changes":"reported speech indirect speech tenses backshift",
+ "7|When tenses don't have to change":"reported speech indirect speech no change",
+ "7|Time and place words":"reported speech time words tomorrow yesterday here there",
+ "7|say vs tell":"say tell reported speech",
+ "7|Reported questions":"reported questions indirect speech asked if whether",
+ "7|Commands, requests, suggestions":"reported commands requests suggestions told to asked to",
+ "7|Introductory verbs":"reporting verbs introductory verbs advise suggest apologise accuse",
+ "8|Emphasis":"emphasis cleft sentences it was what emphatic do",
+ "8|Inversion (verb before subject)":"inversion never no sooner hardly not only so neither should were had",
+ "9|Conditional types":"if conditionals conditional if-clauses clauses type 0 1 2 3 zero first second third mixed",
+ "9|if vs when, and other conditional words":"unless provided as long as in case otherwise even if conditionals",
+ "9|will, would, should after if":"conditionals will would should if were",
+ "9|Wishes":"wish wishes regrets if only",
+ "9|Had better / Would rather / Prefer":"had better would rather prefer preference advice",
+ "9|Unreal past":"unreal past it's time as if would rather",
+ "10|Time clauses":"time clauses conjunctions when while until by during ago before",
+ "10|Clauses of result":"result so such that therefore",
+ "10|Clauses of reason":"reason because as since due to because of",
+ "10|Clauses of purpose":"purpose so that in order to so as to",
+ "10|Clauses of contrast":"contrast although despite in spite of however whereas",
+ "10|Relative clauses":"relative clauses who which that whose where defining non-defining",
+ "10|Other linking words":"linking words connectors conjunctions addition moreover besides however",
+ "11|Personal pronouns, there and it":"pronouns subject object there is it is",
+ "11|Possessives":"possessives possessive adjectives pronouns mine yours 's",
+ "11|Reflexive and emphatic pronouns":"reflexive pronouns myself yourself each other",
+ "11|Demonstratives":"demonstratives this that these those",
+ "11|some / any / no / every and compounds":"some any no every somebody anything quantifiers",
+ "11|Quantifiers":"quantifiers much many few little a lot of both neither either all none",
+ "11|other / another / the other":"other another others",
+ "12|Yes/No questions and short answers":"questions yes no short answers",
+ "12|Wh- questions":"wh questions question words subject questions who what which how",
+ "12|Negative and indirect questions":"indirect questions negative questions polite questions",
+ "12|Agreeing and short responses":"so do I neither do I I think so I hope not agreeing",
+ "12|Question tags":"question tags tag questions isn't it",
+ "12|Words often confused":"confused words confusing pairs affect effect make do bring take"
+};
+// Toolkit topics that also come up in search
+window.TOOL_TOPICS = [
+ ["Irregular verbs","irregular verbs past participle verb forms","toolkit-verbs"],
+ ["Phrasal verbs","phrasal verbs particles","toolkit-phrasal"],
+ ["Prepositions","prepositions dependent prepositions collocations in on at","toolkit-preps"],
+ ["Tense tables","tense forms table all tenses","toolkit-tenses"],
+ ["Spelling rules","spelling -ing -ed plural","toolkit-spelling"]
+];
+
 </script>
 <script>
 {
@@ -1616,8 +1970,9 @@ const ago=t=>{if(!t)return'never';const m=Math.round((Date.now()-t)/60000);retur
 /* ---------- decks ---------- */
 // Every unit deck = its key-point cards + one card per rule (so every detail is reviewable)
 function deck(u,withRules=true){
- const d=u.cards.map((c,i)=>({id:`u${u.id}c${i}`,u,tag:'Key point',q:c[0],a:esc(c[1])}));
- if(withRules)u.sections.forEach((s,si)=>s.rules.forEach((r,ri)=>d.push({id:`u${u.id}r${si}-${ri}`,u,tag:s.h,q:r[0],a:esc(r[1])+(r[2]?`<div class="ex">${esc(r[2])}</div>`:'')})));
+ const kc=(window.CARDS&&CARDS[u.id])||u.cards.map(c=>[c[0],c[1],'',0]);
+ const d=kc.map((c,i)=>({id:`u${u.id}c${i}`,u,s:c[3],tag:'Key question',ctx:u.sections[c[3]].h,q:c[0],a:esc(c[1])+(c[2]?`<div class="ex">${esc(c[2])}</div>`:'')}));
+ if(withRules)u.sections.forEach((s,si)=>s.rules.forEach((r,ri)=>d.push({id:`u${u.id}r${si}-${ri}`,u,s:si,tag:'Rule',ctx:s.h,q:r[0],ask:'Explain this rule and give an example.',a:(r[1]?esc(r[1]):'')+(r[2]?`<div class="ex">${esc(r[2])}</div>`:'')})));
  return d;
 }
 function quizFor(u){
@@ -1698,8 +2053,8 @@ function Player(host,getDeck,opts={}){
    <div class="seg" role="group" aria-label="Which cards">${[['all','All'],['learn','Still learning'],['new','New'],['trouble','Often wrong'],['forgot','Forgotten']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${mode===k}">${l}<span class="cnt">${cnt(k)}</span></button>`).join('')}</div>
    <button class="btn" data-a="shuf">Shuffle</button>${opts.extra||''}</div>`+
    (c?`<div class="stage"><div class="fc ${flipped?'flip':''}" tabindex="0" role="button" aria-label="Flashcard. Press space to flip">
-     <div class="face front" style="--u:${c.u?c.u.c:'var(--u)'}">${stamp(c.u&&c.u.id?c.u.id:'★')}<span class="tag">${esc(c.tag)}${c.u&&opts.showUnit?` · Unit ${c.u.id}`:''}</span><div class="q">${esc(c.q)}</div><small>Tap to see the answer</small></div>
-     <div class="face back" style="--u:${c.u?c.u.c:'var(--u)'}"><span class="tag">${esc(c.q)}</span><div class="a">${c.a}</div>${(()=>{const h=S.hist[c.id];return h?`<p class="hl">Seen ${h.s}× · right ${h.y} · wrong ${h.n}${h.f?` · forgotten ${h.f}×`:''} · last ${ago(h.t)}</p>`:'<p class="hl">First time seeing this card</p>'})()}</div></div></div>
+     <div class="face front" style="--u:${c.u?c.u.c:'var(--u)'}">${stamp(c.u&&c.u.id?c.u.id:'★')}<span class="tag">${c.u&&c.u.id&&opts.showUnit!==false?`Unit ${c.u.id} · `:''}${esc(c.tag)}</span>${c.ctx?`<div class="ctx">${esc(c.ctx)}</div>`:''}<div class="q">${esc(c.q)}</div><small>${c.ask?esc(c.ask)+' ':''}Tap to see the answer.</small></div>
+     <div class="face back" style="--u:${c.u?c.u.c:'var(--u)'}"><span class="tag">${c.ctx?esc(c.ctx)+' · ':''}${esc(c.q)}</span><div class="a">${c.a}</div>${(()=>{const h=S.hist[c.id];return h?`<p class="hl">Seen ${h.s}× · right ${h.y} · wrong ${h.n}${h.f?` · forgotten ${h.f}×`:''} · last ${ago(h.t)}</p>`:'<p class="hl">First time seeing this card</p>'})()}</div></div></div>
     <div class="fcnav"><button class="btn" data-a="prev" aria-label="Previous card">←</button><button class="btn bad" data-a="no">Still learning</button><button class="btn ok" data-a="yes">Got it</button><button class="btn" data-a="next" aria-label="Next card">→</button></div>
     <p class="kbd">Card ${i+1} of ${d.length}${S.known[c.id]?' · marked as learned':''} · keys: space flips, ← → move, 1 still learning, 2 got it</p>`
    :(mode==='learn'||mode==='all'?`<div class="done"><h3>Every card here is learned</h3><p class="muted">Switch to “All” to go through them again, or take the quiz.</p><button class="btn pri" data-a="reset">Mark this deck as not learned</button></div>`:`<div class="done"><h3>${{new:'No new cards left',trouble:'No cards you often get wrong',forgot:'Nothing forgotten'}[mode]}</h3><p class="muted">${{new:'You have seen every card in this deck at least once.',trouble:'Cards land here after you mark them “Still learning” twice or more.',forgot:'A card lands here if you knew it once and later marked it “Still learning”.'}[mode]}</p></div>`));
@@ -1757,7 +2112,7 @@ function setTab(t){
  $$('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));
  if(t==='rules'){
   b.innerHTML=`<div class="toc scroll">${u.sections.map((s,i)=>`<a href="#unit-${u.id}" data-s="${i}">${esc(s.h)}</a>`).join('')}</div>`+
-   u.sections.map((s,i)=>`<section class="rsec" id="s${i}"><h2>${esc(s.h)}</h2>${s.rules.map(r=>`<div class="rule"><h3>${esc(r[0])}</h3><div>${r[1]?`<p>${esc(r[1])}</p>`:''}${r[2]?`<div class="ex">${esc(r[2])}</div>`:''}</div></div>`).join('')}</section>`).join('')+
+   u.sections.map((s,i)=>`<section class="rsec" id="s${i}"><h2>${esc(s.h)}<a class="study" href="#topic-${u.id}-${i}">Study this topic</a></h2>${s.rules.map(r=>`<div class="rule"><h3>${esc(r[0])}</h3><div>${r[1]?`<p>${esc(r[1])}</p>`:''}${r[2]?`<div class="ex">${esc(r[2])}</div>`:''}</div></div>`).join('')}</section>`).join('')+
    `<p style="margin-top:28px"><button class="btn pri" id="toCards">Practise with flashcards</button></p>`;
   b.querySelectorAll('[data-s]').forEach(a=>a.onclick=e=>{e.preventDefault();b.querySelector('#s'+a.dataset.s).scrollIntoView({behavior:'smooth'})});
   b.querySelector('#toCards').onclick=()=>{setTab('cards');window.scrollTo({top:0})};
@@ -1891,21 +2246,55 @@ function renderHistory(){
    S={known:{},best:{},last:1,verbs:0,hist:{},qmiss:{},vmiss:{},days:{},log:[]};save();msg('All progress erased.');setTimeout(renderHistory,600)}}
 }
 
+
+/* ---------- topics ---------- */
+const TOPICS=[];UNITS.forEach(u=>u.sections.forEach((s,i)=>TOPICS.push({u,i,h:s.h,words:((window.TOPIC_WORDS||{})[u.id+'|'+s.h]||'')+' '+s.h,href:`topic-${u.id}-${i}`})));
+(window.TOOL_TOPICS||[]).forEach(t=>TOPICS.push({u:null,h:t[0],words:t[1]+' '+t[0],href:t[2]}));
+function topicHits(q){const w=q.toLowerCase().split(/[\s/]+/).filter(Boolean);if(!w.length)return TOPICS;
+ const tok=s=>s.toLowerCase().split(/[^a-z0-9'-]+/).filter(Boolean);
+ return TOPICS.map(t=>{const ws=tok(t.words);let sc=0;for(const x of w){if(ws.includes(x))sc+=3;else if(ws.some(y=>y.startsWith(x)))sc+=1;else if(x.length>4&&x.endsWith('s')&&ws.some(y=>y.startsWith(x.slice(0,-1))))sc+=2;else return null}
+  const pos=Math.min(...w.map(x=>{const k=ws.findIndex(y=>y.startsWith(x));return k<0?99:k}));return[t,sc+1/(2+pos)]}).filter(Boolean).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+const topicChip=t=>{const n=t.u?deck(t.u).filter(c=>c.s===t.i).length:0;return `<a class="tchip" href="#${t.href}" style="--c:${t.u?t.u.c:'#4c6a85'}"><b>${esc(t.h)}</b><small>${t.u?`Unit ${t.u.id} · ${n} cards`:'Toolkit'}</small></a>`};
+function renderTopics(){
+ const draw=q=>{const hits=topicHits(q);const box=$('#tgrid');
+  if(q.trim()){box.innerHTML=hits.length?`<div class="tchips">${hits.map(topicChip).join('')}</div>`:`<p class="muted">No topic matches “${esc(q)}”. Try a word like articles, passive, if, gerund or modal.</p>`;return}
+  box.innerHTML=UNITS.map(u=>`<div class="tgroup"><h3 style="color:${u.c}">Unit ${u.id} · ${esc(u.title)}</h3><div class="tchips">${TOPICS.filter(t=>t.u===u).map(topicChip).join('')}</div></div>`).join('')+`<div class="tgroup"><h3>Toolkit</h3><div class="tchips">${TOPICS.filter(t=>!t.u).map(topicChip).join('')}</div></div>`};
+ const inp=$('#tq');inp.oninput=()=>draw(inp.value);draw(inp.value);
+}
+let tpTab='rules';
+function renderTopic(uid,si){
+ const u=UNITS[uid-1],s=u&&u.sections[si];if(!s){location.hash='topics';return}
+ $('#v-topic').style.setProperty('--u',u.c);document.documentElement.style.setProperty('--u',u.c);
+ const d=deck(u).filter(c=>c.s===si),kn=d.filter(c=>S.known[c.id]).length;
+ const sib=u.sections.map((x,j)=>`<a href="#topic-${u.id}-${j}" ${j===si?'aria-current="page"':''}>${esc(x.h)}</a>`).join('');
+ $('#tphead').innerHTML=`<div class="wrap"><div><p style="margin:0 0 6px;opacity:.9">Topic · <a href="#unit-${u.id}" style="color:#fff">Unit ${u.id}: ${esc(u.title)}</a></p><h1>${esc(s.h)}</h1><p>${s.rules.length} rules · ${d.length} flashcards · ${kn} learned</p></div></div>`;
+ addPat($('#tphead'),uid*31+si*7,.24);
+ $('#tpsib').innerHTML=sib;
+ $$('#tptabs button').forEach(x=>{x.setAttribute('aria-selected',x.dataset.t===tpTab);x.onclick=()=>{tpTab=x.dataset.t;renderTopic(uid,si)}});
+ const b=$('#tpbody');activePlayer=null;
+ if(tpTab==='rules'){b.innerHTML=s.rules.map(r=>`<div class="rule"><h3>${esc(r[0])}</h3><div>${r[1]?`<p>${esc(r[1])}</p>`:''}${r[2]?`<div class="ex">${esc(r[2])}</div>`:''}</div></div>`).join('')+`<p style="margin-top:24px"><button class="btn pri" id="tpgo">Practise these ${d.length} flashcards</button></p>`;
+  b.querySelector('#tpgo').onclick=()=>{tpTab='cards';renderTopic(uid,si);window.scrollTo({top:0})}}
+ else activePlayer=Player(b,()=>d,{showUnit:false,onChange:()=>{}});
+}
+
 /* ---------- search ---------- */
 const INDEX=[];
-UNITS.forEach(u=>{u.sections.forEach((s,si)=>s.rules.forEach(r=>INDEX.push({t:r[0],d:`${r[1]} ${r[2]}`,w:`Unit ${u.id} · ${s.h}`,h:`unit-${u.id}`,tab:'rules'})));
- u.cards.forEach(c=>INDEX.push({t:c[0],d:c[1],w:`Unit ${u.id} · flashcard`,h:`unit-${u.id}`,tab:'cards'}));
+UNITS.forEach(u=>{u.sections.forEach((s,si)=>s.rules.forEach(r=>INDEX.push({t:r[0],d:`${r[1]} ${r[2]}`,w:`Unit ${u.id} · ${s.h}`,h:`topic-${u.id}-${si}`})));
+ ((window.CARDS&&CARDS[u.id])||[]).forEach(c=>INDEX.push({t:c[0],d:c[1]+' '+c[2],w:`Unit ${u.id} · ${u.sections[c[3]].h} · flashcard`,h:`topic-${u.id}-${c[3]}`}));
  u.mistakes.forEach(m=>INDEX.push({t:m[1],d:`Not: ${m[0]} — ${m[2]}`,w:`Unit ${u.id} · common mistake`,h:`unit-${u.id}`,tab:'mist'}))});
 PHRASAL.forEach(p=>INDEX.push({t:p[0],d:p[1],w:'Phrasal verb',h:'toolkit-phrasal'}));
 IRREG.forEach(v=>INDEX.push({t:v.join(' – '),d:'Irregular verb',w:'Irregular verbs',h:'toolkit-verbs'}));
 Object.entries(PREPS).forEach(([g,l])=>l.forEach(x=>INDEX.push({t:x,d:g,w:'Prepositions',h:'toolkit-preps'})));
 let pendingTab=null;
 function renderSearch(q){
- const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+ const words=q.toLowerCase().split(/\s+/).filter(Boolean).map(w=>w.length>4&&w.endsWith('s')?w.slice(0,-1):w);
  const hits=INDEX.filter(it=>{const s=(it.t+' '+it.d).toLowerCase();return words.every(w=>s.includes(w))}).slice(0,80);
  const hl=s=>{let o=esc(s);words.forEach(w=>{o=o.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')});return o};
- $('#shead').textContent=hits.length?`${hits.length}${hits.length===80?'+':''} results for “${q}”`:`Nothing found for “${q}”`;
- $('#sres').innerHTML=hits.length?hits.map((h,i)=>`<a href="#${h.h}" data-i="${i}"><b>${hl(h.t)}</b><small>${esc(h.w)}</small><span class="muted">${hl(h.d)}</span></a>`).join(''):`<p class="muted">Try a shorter word, a tense name (“past perfect”) or a phrasal verb (“give up”).</p>`;
+ const th=topicHits(q).slice(0,12);
+ $('#stopics').innerHTML=th.length?`<h3 class="sub">Topics</h3><div class="tchips">${th.map(topicChip).join('')}</div><h3 class="sub">Rules, cards and words</h3>`:'';
+ $('#shead').textContent=hits.length||th.length?`Results for “${q}”`:`Nothing found for “${q}”`;
+ $$('#stopics a').forEach(a=>a.onclick=()=>{$('#q').value=''});
+ $('#sres').innerHTML=hits.length?hits.map((h,i)=>`<a href="#${h.h}" data-i="${i}"><b>${hl(h.t)}</b><small>${esc(h.w)}</small><span class="muted">${hl(h.d)}</span></a>`).join(''):(th.length?'':`<p class="muted">Try a shorter word, a tense name (“past perfect”) or a phrasal verb (“give up”).</p>`);
  $$('#sres a').forEach(a=>a.onclick=()=>{pendingTab=hits[a.dataset.i].tab||null;$('#q').value=''});
 }
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>1){show('search');renderSearch(v)}else if(!v)route()},180)});
@@ -1917,6 +2306,8 @@ function route(){
  document.documentElement.style.removeProperty('--u');
  if((m=h.match(/^unit-(\d+)$/))&&UNITS[m[1]-1]){show('unit');const t=pendingTab;pendingTab=null;if(!curU||curU.id!=+m[1])curTab='rules';renderUnit(+m[1],t||curTab);window.scrollTo({top:0})}
  else if(h==='review'){show('review');renderReview()}
+ else if((m=h.match(/^topic-(\d+)-(\d+)$/))){show('topic');renderTopic(+m[1],+m[2]);window.scrollTo({top:0})}
+ else if(h==='topics'){show('topics');activePlayer=null;renderTopics()}
  else if(h==='history'){show('history');activePlayer=null;renderHistory()}
  else if((m=h.match(/^toolkit(?:-(\w+))?$/))){show('toolkit');renderToolkit(m[1]||tkTab)}
  else{show('home');activePlayer=null;renderHome()}

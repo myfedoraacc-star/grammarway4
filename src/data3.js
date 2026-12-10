@@ -201,7 +201,7 @@ UNITS.push({
    ["own","my own / of my own / on my own (= alone).","I want a room of my own."],
    ["its vs it's","its = possessive; it's = it is / it has.","The dog wagged its tail."],
    ["'s / ' / of","'s for people and animals, time expressions; of for things; double possessive: a friend of mine.","Tom's car, a week's holiday, the roof of the house"],
-   ["Shared vs separate","Ann and Bob's house (shared); Ann's and Bob's houses (separate).",""],
+   ["Shared vs separate","One 's on the last name = shared; 's on each name = separate.","Ann and Bob's house (they share it). Ann's and Bob's houses (two houses)."],
    ["Places","the baker's, the doctor's, Mary's (house).","I'm at the dentist's."]
   ]},
   {h:"Reflexive and emphatic pronouns", rules:[
@@ -233,7 +233,7 @@ UNITS.push({
    ["most / some / many … of + the/my/these","Of before determiners.","Most of my friends drive."],
    ["both / neither / either","Two people or things. neither of + plural noun: singular or plural verb.","Neither of us knows / know."],
    ["all / none / whole","all (3+), none (negative), whole (singular, with the/a/my).","He ate the whole cake."],
-   ["all vs every","all day (the whole day) vs every day (each day).",""]
+   ["all vs every","all day = the whole of one day; every day = each day, again and again.","I worked all day. I work every day."]
   ]},
   {h:"other / another / the other", rules:[
    ["another","One more, or a different one (singular).","Another coffee? Another few days."],

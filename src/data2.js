@@ -192,7 +192,7 @@ UNITS.push({
    ["this/these","→ that/those (or the before a noun).","this week → that week"],
    ["now, today, tonight","→ then/immediately, that day, that night.","'I'm busy today.' → She said she was busy that day."],
    ["yesterday, tomorrow","→ the day before / the previous day; the next / following day.","'See you tomorrow.' → He said he'd see me the next day."],
-   ["last week / next week","→ the week before; the week after / the following week.",""],
+   ["last week / next week","→ the week before; the week after / the following week.","'We met last week.' → She said they had met the week before."],
    ["ago, here","→ before; there.","'two days ago' → two days before"]
   ]},
   {h:"say vs tell", rules:[
