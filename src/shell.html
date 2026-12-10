@@ -99,7 +99,7 @@ html{scrollbar-color:color-mix(in srgb,var(--u) 55%,transparent) transparent;scr
 @keyframes turn{to{transform:rotate(40deg)}}
 @keyframes drift{to{transform:translateY(60px) scale(1.08)}}
 /* first load: route stops pop in once, road lines keep moving */
-.stop{animation:pop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*60ms);transform-box:fill-box;transform-origin:center}
+.anim .stop{animation:pop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*60ms);transform-box:fill-box;transform-origin:center}
 @keyframes pop{from{opacity:0;transform:scale(.3)}}
 .dashes{animation:roll 1.6s linear infinite}
 @keyframes roll{to{stroke-dashoffset:-30}}
@@ -133,6 +133,17 @@ html{scrollbar-color:color-mix(in srgb,var(--u) 55%,transparent) transparent;scr
 .tabs button[aria-selected=true]{border-color:transparent}.tabs button[aria-selected=true]::after{transform:none}
 .toc{scroll-snap-type:x proximity}.toc a{scroll-snap-align:start}
 @media (prefers-reduced-motion:reduce){.roadbar{display:none!important}*{filter:none!important}}
+</style>
+<style>
+/* inspection fixes */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.study{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:600px){
+ header.top .wrap{flex-wrap:wrap;row-gap:6px;padding-block:6px;min-height:0}
+ header.top .nav{flex-wrap:nowrap;overflow-x:auto;margin-left:0;flex:1 1 0;scrollbar-width:none}header.top .nav::-webkit-scrollbar{display:none}
+ header.top .nav a{flex:none;padding:10px 9px}
+ .rsec h2{flex-wrap:wrap}.rsec h2 .study{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -206,8 +217,8 @@ h2.sec{font-size:clamp(24px,3vw,32px);font-weight:900;margin:0 0 14px}
 <section class="view" id="v-home">
  <div class="hero band"><div class="globe" id="globe"></div><div class="compass" id="compass"></div><div class="wrap">
   <div>
-   <p class="coords">Upper-intermediate · 12 stops · 4 revision points</p>
-   <h1>Your road through Grammarway 4</h1>
+   <p class="coords">Upper-intermediate · 12 units · 85 topics</p>
+   <h1>Your road through Grammarway&nbsp;4</h1>
    <p class="lede">All 12 units as stops on one route. Each stop has the rules in short form, flashcards, the classic mistakes to avoid and a quick quiz. Exercises are left to the book.</p>
    <div class="stats" id="stats"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" id="cont" href="#unit-1" style="--u:var(--sign)">Start Unit 1</a><a class="btn" href="#review">Mixed review</a></div>
@@ -252,12 +263,12 @@ h2.sec{font-size:clamp(24px,3vw,32px);font-weight:900;margin:0 0 14px}
  <div class="uhead" id="uhead"></div>
  <div class="wrap">
   <div class="tabs scroll" role="tablist" id="tabs">
-   <button role="tab" data-t="rules">Rules</button>
-   <button role="tab" data-t="cards">Flashcards</button>
-   <button role="tab" data-t="mist">Common mistakes</button>
-   <button role="tab" data-t="quiz">Quiz</button>
+   <button role="tab" aria-controls="tabbody" data-t="rules">Rules</button>
+   <button role="tab" aria-controls="tabbody" data-t="cards">Flashcards</button>
+   <button role="tab" aria-controls="tabbody" data-t="mist">Common mistakes</button>
+   <button role="tab" aria-controls="tabbody" data-t="quiz">Quiz</button>
   </div>
-  <div id="tabbody" style="padding-bottom:60px"></div>
+  <div id="tabbody" role="tabpanel" style="padding-bottom:60px"></div>
  </div>
 </section>
 
@@ -301,15 +312,15 @@ h2.sec{font-size:clamp(24px,3vw,32px);font-weight:900;margin:0 0 14px}
 </style>
 
 <section class="view" id="v-review" hidden>
- <div class="uhead" id="rhead" style="--u:#2f62d6;background:linear-gradient(100deg,#d93a2b,#e2621b,#b07a12,#3e8e2f,#0e8c7f,#0a86b8,#2f62d6,#5a4fcf,#8e44c9,#c23c9a,#d63b6b)"><div class="wrap" style="grid-template-columns:1fr">
+ <div class="uhead" id="rhead" style="--u:#2f62d6;background:linear-gradient(100deg,#d5392a,#be5217,#996a10,#39832b,#0d8175,#097ba9,#2f62d6,#5a4fcf,#8e44c9,#c23c9a,#d03968)"><div class="wrap" style="grid-template-columns:1fr">
   <div><h1>Mixed review</h1><p>Cards and questions from every unit you choose, shuffled together. Great before a test.</p></div></div></div>
  <div class="wrap band">
   <div id="rpick" class="deckbar" style="gap:8px"></div>
   <div class="tabs scroll" role="tablist" id="rtabs">
-   <button role="tab" data-t="cards">Flashcards</button>
-   <button role="tab" data-t="quiz">Mixed quiz</button>
+   <button role="tab" aria-controls="rbody" data-t="cards">Flashcards</button>
+   <button role="tab" aria-controls="rbody" data-t="quiz">Mixed quiz</button>
   </div>
-  <div id="rbody"></div>
+  <div id="rbody" role="tabpanel"></div>
  </div>
 </section>
 
@@ -356,7 +367,7 @@ mark{background:#ffe27a;color:#18213a;border-radius:3px}
 .hstats b{display:block;font:900 32px/1.05 var(--dsp);color:var(--ink)}
 .spark{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;height:110px;align-items:end;margin-bottom:10px}
 .spark div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
-.spark i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--dash),#e2621b)}
+.spark i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--dash),#be5217)}
 .spark small{font-size:12px;color:var(--mute)}
 .hrow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:1px dashed var(--line);align-items:start}
 .hrow .dot{width:12px;height:12px;border-radius:50%;background:var(--c);margin-top:6px}
@@ -386,14 +397,14 @@ h3.sub{font-size:18px;margin:6px 0 10px;color:var(--mute)}
 .tpsib a[aria-current]{background:var(--u);color:#fff}
 </style>
 <section class="view" id="v-topics" hidden>
- <div class="uhead" style="--u:#0e8c7f"><div class="wrap" style="grid-template-columns:1fr"><div><h1>Topics</h1><p>Every grammar point in the book. Type a topic, such as articles, passive, if-clauses or gerunds, then study just that.</p></div></div></div>
+ <div class="uhead" style="--u:#0d8175"><div class="wrap" style="grid-template-columns:1fr"><div><h1>Topics</h1><p>Every grammar point in the book. Type a topic, such as articles, passive, if-clauses or gerunds, then study just that.</p></div></div></div>
  <div class="wrap band"><input id="tq" class="vin" type="search" placeholder="Find a topic, e.g. articles" aria-label="Find a topic" style="max-width:420px;margin-bottom:22px"><div id="tgrid"></div></div>
 </section>
 <section class="view" id="v-topic" hidden>
  <div class="uhead" id="tphead"></div>
  <div class="wrap"><nav class="tpsib scroll" id="tpsib" aria-label="Other topics in this unit"></nav>
-  <div class="tabs scroll" role="tablist" id="tptabs"><button role="tab" data-t="rules">Rules</button><button role="tab" data-t="cards">Flashcards</button></div>
-  <div id="tpbody" style="padding-bottom:60px"></div></div>
+  <div class="tabs scroll" role="tablist" id="tptabs"><button role="tab" aria-controls="tpbody" data-t="rules">Rules</button><button role="tab" aria-controls="tpbody" data-t="cards">Flashcards</button></div>
+  <div id="tpbody" role="tabpanel" style="padding-bottom:60px"></div></div>
 </section>
 <section class="view" id="v-search" hidden>
  <div class="wrap band"><h2 class="sec" id="shead">Search</h2><div id="stopics"></div><div class="results" id="sres"></div></div>

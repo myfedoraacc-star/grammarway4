@@ -1,5 +1,5 @@
 {
-const COLORS=["#d93a2b","#e2621b","#b07a12","#3e8e2f","#0e8c7f","#0a86b8","#2f62d6","#5a4fcf","#8e44c9","#c23c9a","#d63b6b","#4c6a85"];
+const COLORS=["#d5392a","#be5217","#996a10","#39832b","#0d8175","#097ba9","#2f62d6","#5a4fcf","#8e44c9","#c23c9a","#d03968","#4c6a85"];
 UNITS.forEach((u,i)=>u.c=COLORS[i]);
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -60,14 +60,16 @@ function globe(){
 function stamp(n){return `<svg class="stamp" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="40" cy="40" r="36" stroke-width="1.5"/><circle cx="40" cy="40" r="29" stroke-dasharray="2 3"/><path id="arc${n}" d="M14 40 A26 26 0 0 1 66 40"/><text font-size="8.5" fill="currentColor" stroke="none" letter-spacing="1.5" font-family="Georgia"><textPath href="#arc${n}" startOffset="50%" text-anchor="middle">GRAMMARWAY</textPath></text><text x="40" y="52" text-anchor="middle" fill="currentColor" stroke="none" font-size="20" font-weight="800" font-family="Overpass,system-ui">${n}</text><path d="M8 62 q8 -5 16 0 t16 0 t16 0 t16 0" stroke-width="1"/></svg>`}
 
 /* ---------- route map (home picture) ---------- */
+let mapFirst=true,mapCols=0;
 function drawMap(){
- const W=760,H=430,pts=[];
- // snake road: 3 rows of 4 stops
- const rows=[[70,80],[70,215],[70,350]];
- for(let r=0;r<3;r++)for(let k=0;k<4;k++){const x=r%2? 660-k*190:100+k*190;pts.push([x,rows[r][1]])}
- let d=`M${pts[0][0]-60} ${pts[0][1]}`;
- pts.forEach((p,i)=>{if(i===0){d+=` L${p[0]} ${p[1]}`;return}const a=pts[i-1];if(a[1]===p[1])d+=` L${p[0]} ${p[1]}`;else{const dir=p[0]>380?1:-1;d+=` C${a[0]+dir*110} ${a[1]} ${p[0]+dir*110} ${p[1]} ${p[0]} ${p[1]}`}});
- d+=` L${pts[11][0]+70} ${pts[11][1]}`;
+ const box=$('#map'),cols=box.clientWidth&&box.clientWidth<520?2:4;mapCols=cols;
+ const W=cols===4?760:360,rowH=cols===4?135:120,H=cols===4?430:rowH*6+40,pts=[];
+ const x0=cols===4?100:80,dx=cols===4?190:200;
+ for(let r=0;r<12/cols;r++)for(let k=0;k<cols;k++){const x=r%2?x0+(cols-1-k)*dx:x0+k*dx;pts.push([x,80+r*rowH])}
+ const mid=W/2;let d=`M${pts[0][0]-60} ${pts[0][1]}`;
+ pts.forEach((p,i)=>{if(i===0){d+=` L${p[0]} ${p[1]}`;return}const a=pts[i-1];if(a[1]===p[1])d+=` L${p[0]} ${p[1]}`;else{const dir=p[0]>mid?1:-1;d+=` C${a[0]+dir*110} ${a[1]} ${p[0]+dir*110} ${p[1]} ${p[0]} ${p[1]}`}});
+ const last=pts[11],endDir=(12/cols)%2?1:-1;
+ d+=` L${last[0]+endDir*70} ${last[1]}`;
  const stops=pts.map((p,i)=>{const u=UNITS[i],pc=unitPct(u),done=pc>=100,lab=u.title.split(' · ')[0];
   const ring=2*Math.PI*30;
   return `<g class="stop" style="--i:${i}" tabindex="0" role="link" aria-label="Unit ${u.id}: ${esc(u.title)}, ${pc}% learned" data-u="${u.id}">
@@ -75,12 +77,14 @@ function drawMap(){
    <circle cx="${p[0]}" cy="${p[1]}" r="30" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="${ring*pc/100} ${ring}" transform="rotate(-90 ${p[0]} ${p[1]})" opacity=".95"/>
    <text x="${p[0]}" y="${p[1]+8}" text-anchor="middle" fill="#fff" font-size="24">${done?'✓':u.id}</text>
    <text x="${p[0]}" y="${p[1]+54}" text-anchor="middle" fill="var(--ink)" font-size="15">${esc(lab)}</text></g>`}).join('');
- $('#map').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">
+ box.classList.toggle('anim',mapFirst);mapFirst=false;
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Route map: 12 units">
   <path d="${d}" fill="none" stroke="var(--road)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="${d}" fill="none" class="dashes" stroke="var(--dash)" stroke-width="4" stroke-dasharray="16 14" stroke-linecap="round"/>
   <g font-family="Overpass,system-ui,sans-serif" font-weight="900" font-size="13"><rect x="4" y="44" width="62" height="26" rx="5" fill="var(--sign)"/><text x="35" y="62" text-anchor="middle" fill="#fff">START</text>
-  <rect x="${pts[11][0]+20}" y="${pts[11][1]-62}" width="72" height="26" rx="5" fill="var(--sign)"/><text x="${pts[11][0]+56}" y="${pts[11][1]-44}" text-anchor="middle" fill="#fff">FINISH</text></g>
+  <rect x="${Math.min(W-76,Math.max(4,last[0]+endDir*20-(endDir<0?72:0)))}" y="${last[1]-62}" width="72" height="26" rx="5" fill="var(--sign)"/><text x="${Math.min(W-76,Math.max(4,last[0]+endDir*20-(endDir<0?72:0)))+36}" y="${last[1]-44}" text-anchor="middle" fill="#fff">FINISH</text></g>
   ${stops}</svg>`;
+ if(!window._mapRO){window._mapRO=new ResizeObserver(()=>{const c=box.clientWidth<520?2:4;if(c!==mapCols&&!$('#v-home').hidden)drawMap()});window._mapRO.observe(box)}
  $$('#map .stop').forEach(g=>{const go=()=>location.hash='unit-'+g.dataset.u;g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
 function renderHome(){
@@ -108,7 +112,7 @@ function Player(host,getDeck,opts={}){
      <div class="face front" style="--u:${c.u?c.u.c:'var(--u)'}">${stamp(c.u&&c.u.id?c.u.id:'★')}<span class="tag">${c.u&&c.u.id&&opts.showUnit!==false?`Unit ${c.u.id} · `:''}${esc(c.tag)}</span>${c.ctx?`<div class="ctx">${esc(c.ctx)}</div>`:''}<div class="q">${esc(c.q)}</div><small>${c.ask?esc(c.ask)+' ':''}Tap to see the answer.</small></div>
      <div class="face back" style="--u:${c.u?c.u.c:'var(--u)'}"><span class="tag">${c.ctx?esc(c.ctx)+' · ':''}${esc(c.q)}</span><div class="a">${c.a}</div>${(()=>{const h=S.hist[c.id];return h?`<p class="hl">Seen ${h.s}× · right ${h.y} · wrong ${h.n}${h.f?` · forgotten ${h.f}×`:''} · last ${ago(h.t)}</p>`:'<p class="hl">First time seeing this card</p>'})()}</div></div></div>
     <div class="fcnav"><button class="btn" data-a="prev" aria-label="Previous card">←</button><button class="btn bad" data-a="no">Still learning</button><button class="btn ok" data-a="yes">Got it</button><button class="btn" data-a="next" aria-label="Next card">→</button></div>
-    <p class="kbd">Card ${i+1} of ${d.length}${S.known[c.id]?' · marked as learned':''} · keys: space flips, ← → move, 1 still learning, 2 got it</p>`
+    <p class="sr" aria-live="polite"></p><p class="kbd">Card ${i+1} of ${d.length}${S.known[c.id]?' · marked as learned':''} · keys: space flips, ← → move, 1 still learning, 2 got it</p>`
    :(mode==='learn'||mode==='all'?`<div class="done"><h3>Every card here is learned</h3><p class="muted">Switch to “All” to go through them again, or take the quiz.</p><button class="btn pri" data-a="reset">Mark this deck as not learned</button></div>`:`<div class="done"><h3>${{new:'No new cards left',trouble:'No cards you often get wrong',forgot:'Nothing forgotten'}[mode]}</h3><p class="muted">${{new:'You have seen every card in this deck at least once.',trouble:'Cards land here after you mark them “Still learning” twice or more.',forgot:'A card lands here if you knew it once and later marked it “Still learning”.'}[mode]}</p></div>`));
   host.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;i=0;flipped=false;render()});
   const act={shuf:()=>{order=shuffle(build()).map(c=>c.id);i=0},prev:()=>{i=(i-1+d.length)%d.length},next:()=>{i=(i+1)%d.length},
@@ -118,13 +122,18 @@ function Player(host,getDeck,opts={}){
    const go=()=>{act[k]();flipped=false;render();const n=host.querySelector('.fc');if(n&&!calm())n.classList.add('in');opts.onChange&&opts.onChange()};
    if(card&&!calm()&&/yes|no|next|prev/.test(k)){card.classList.add(k==='yes'||k==='next'?'out-yes':'out-no');host.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);setTimeout(go,300)}else go()});
   const fr=host.querySelector('.front');if(fr)addPat(fr,(i+3)*17+(c.u&&c.u.id||0),.2);
-  const fc=host.querySelector('.fc');if(fc)fc.onclick=()=>{flipped=!flipped;fc.classList.toggle('flip',flipped)};
+  const fc=host.querySelector('.fc');const say=()=>{fc.setAttribute('aria-pressed',flipped);const sr=host.querySelector('.sr');if(sr)sr.textContent=flipped?'Answer: '+host.querySelector('.back .a').textContent:''};
+  if(fc){fc.setAttribute('aria-pressed','false');fc.onclick=()=>{flipped=!flipped;fc.classList.toggle('flip',flipped);say()}}
  }
  host._key=e=>{const fc=host.querySelector('.fc');if(!fc)return;const map={' ':'flip',Enter:'flip',ArrowRight:'next',ArrowLeft:'prev','1':'no','2':'yes'};const a=map[e.key];if(!a)return;e.preventDefault();
-  if(a==='flip'){flipped=!flipped;fc.classList.toggle('flip',flipped);return}host.querySelector(`[data-a="${a}"]`).click()};
+  if(a==='flip'){fc.click();return}host.querySelector(`[data-a="${a}"]`).click()};
  render();return host;
 }
 let activePlayer=null;
+document.addEventListener('keydown',e=>{const t=e.target;if(t.getAttribute&&t.getAttribute('role')==='tab'&&/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)){const tabs=[...t.parentElement.querySelectorAll('[role=tab]')],i=tabs.indexOf(t);
+ const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;e.preventDefault();e.stopPropagation();tabs[n].click();const again=[...document.querySelectorAll('#'+t.parentElement.id+' [role=tab]')][n];(again||tabs[n]).focus()}},true);
+const syncTabs=()=>$$('[role=tab]').forEach(b=>b.tabIndex=b.getAttribute('aria-selected')==='true'?0:-1);
+new MutationObserver(syncTabs).observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-selected'],childList:true});
 document.addEventListener('keydown',e=>{if(!activePlayer||!activePlayer.isConnected)return;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;activePlayer._key(e)});
 
 /* ---------- quiz runner ---------- */
@@ -195,14 +204,14 @@ function renderReview(){
 }
 
 /* ---------- toolkit ---------- */
-const phrasalDeck=()=>PHRASAL.map((p,i)=>({id:'pv'+i,u:{c:'#0e8c7f'},tag:`Phrasal verb · Unit ${p[2]} box`,q:p[0],a:esc(p[1])}));
+const phrasalDeck=()=>PHRASAL.map((p,i)=>({id:'pv'+i,u:{c:'#0d8175'},tag:`Phrasal verb · Unit ${p[2]} box`,q:p[0],a:esc(p[1])}));
 const TOOLS=[
- {id:'verbs',name:'Irregular verbs',d:`${IRREG.length} verbs · table and typing drill`,c:'#d93a2b'},
- {id:'phrasal',name:'Phrasal verbs',d:`${PHRASAL.length} verbs from all units · cards and list`,c:'#0e8c7f'},
+ {id:'verbs',name:'Irregular verbs',d:`${IRREG.length} verbs · table and typing drill`,c:'#d5392a'},
+ {id:'phrasal',name:'Phrasal verbs',d:`${PHRASAL.length} verbs from all units · cards and list`,c:'#0d8175'},
  {id:'preps',name:'Prepositions',d:'Verbs, adjectives, nouns and set phrases · cover mode',c:'#5a4fcf'},
  {id:'tenses',name:'Tense tables',d:'All 13 forms · positive, question, negative',c:'#2f62d6'},
  {id:'spelling',name:'Spelling rules',d:'-s, -ing, -ed, plurals, comparatives',c:'#c23c9a'},
- {id:'words',name:'Words often confused',d:'Pairs like affect/effect, bring/take',c:'#e2621b'}
+ {id:'words',name:'Words often confused',d:'Pairs like affect/effect, bring/take',c:'#be5217'}
 ];
 let tkTab='verbs',verbMode='table',vq=null;
 function renderToolkit(t){
@@ -222,7 +231,7 @@ function renderToolkit(t){
    vb.innerHTML=`<form class="drill" id="df"><div><label>Infinitive</label><div class="inf">${v[0]}</div></div><div><label for="d1">Past simple</label><input class="vin" id="d1" autocomplete="off" autocapitalize="off"></div><div><label for="d2">Past participle</label><input class="vin" id="d2" autocomplete="off" autocapitalize="off"></div></form>
     <div class="fcnav" style="justify-content:flex-start"><button class="btn pri" id="dchk">Check</button><button class="btn" id="dskip">Next verb</button>${missed.length?`<button class="btn" id="dmiss">${vq.onlyMiss?'Drill all verbs':`Drill my missed verbs (${missed.length})`}</button>`:''}</div><div id="dfb" role="status"></div><p class="muted">Score this session: ${vq.score} / ${vq.done}${S.verbs?` · best streak ${S.verbs}`:''}</p>`;
    const d1=vb.querySelector('#d1'),d2=vb.querySelector('#d2');d1.focus();
-   const ok=(inp,ans)=>ans.split('/').includes(inp.value.trim().toLowerCase());
+   const ok=(inp,ans)=>{const v=inp.value.trim().toLowerCase().replace(/\s*(\/|or|,)\s*/g,'/');return ans.split('/').includes(v)||v===ans||v.split('/').every(x=>ans.split('/').includes(x))&&v.length>0};
    const check=()=>{const a=ok(d1,v[1]),c=ok(d2,v[2]);if(!(a&&c))S.vmiss[v[0]]=(S.vmiss[v[0]]||0)+1;logEv('verb',v[0],a&&c,v.join(' – '));save();d1.className='vin '+(a?'y':'n');d2.className='vin '+(c?'y':'n');vq.done++;if(a&&c){vq.score++;vq.streak=(vq.streak||0)+1;if(vq.streak>S.verbs){S.verbs=vq.streak;save()}}else vq.streak=0;
     vb.querySelector('#dfb').innerHTML=`<div class="why"><b>${a&&c?'Correct.':'Answer:'}</b> ${v[0]} – ${v[1].replace('/',' / ')} – ${v[2].replace('/',' / ')}</div>`;
     const btn=vb.querySelector('#dchk');btn.textContent='Next verb';btn.onclick=nextV;btn.focus()};
@@ -240,11 +249,10 @@ function renderToolkit(t){
  }else if(tkTab==='preps'){
   b.innerHTML=head('Fixed combinations from the appendix. Turn on cover mode, guess the preposition, tap to reveal.')+`<div class="deckbar"><button class="btn pri" id="cov" aria-pressed="false">Cover mode: off</button></div><div id="pp"></div>`;
   const preps=/\b(of|to|for|with|from|in|on|at|about|by|between|over|under|out of)\b/;
-  b.querySelector('#pp').innerHTML=Object.entries(PREPS).map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}</h3><div class="pchips">${l.map(x=>{const isSet=/…/.test(g);const parts=isSet?null:x.match(new RegExp('^(.*?)\\b(of|to|for|with|from|in|on|at|about|between|over)\\b(.*)$'));
-   if(isSet){const m=x.match(/^(\S+(?: of)?)\s(.*)$/);return `<button class="pchip"><span class="p">${esc(m[1])}</span> ${esc(m[2])}</button>`}
-   return parts?`<button class="pchip">${esc(parts[1])}<span class="p">${esc(parts[2])}</span>${esc(parts[3])}</button>`:`<span class="pchip">${esc(x)}</span>`}).join('')}</div></div>`).join('');
+  const PW=new Set(['of','to','for','with','from','in','on','at','about','between','over','by','out','under','into']);
+  b.querySelector('#pp').innerHTML=Object.entries(PREPS).map(([g,l])=>`<div class="pgroup"><h3>${esc(g)}</h3><div class="pchips">${l.map(x=>`<button class="pchip">${x.split(' ').map(t=>PW.has(t)?`<span class="p">${esc(t)}</span>`:esc(t)).join(' ')}</button>`).join('')}</div></div>`).join('');
   const cov=b.querySelector('#cov');cov.onclick=()=>{const on=cov.getAttribute('aria-pressed')!=='true';cov.setAttribute('aria-pressed',on);cov.textContent='Cover mode: '+(on?'on':'off');b.querySelectorAll('.pchip .p').forEach(p=>p.classList.toggle('hid',on))};
-  b.querySelectorAll('button.pchip').forEach(x=>x.onclick=()=>{const p=x.querySelector('.p');if(p)p.classList.toggle('hid')});
+  b.querySelectorAll('button.pchip').forEach(x=>x.onclick=()=>{const ps=x.querySelectorAll('.p');const hid=ps[0]&&ps[0].classList.contains('hid');ps.forEach(p=>p.classList.toggle('hid',!hid))});
  }else if(tkTab==='tenses'){
   b.innerHTML=head('The form of every tense with the verb work. Uses are in Unit 1.')+`<div class="scroll"><table class="stack"><thead><tr><th>Tense</th><th>Positive</th><th>Question</th><th>Negative</th></tr></thead><tbody>${TENSES.map(t=>`<tr><td><b>${t[0]}</b></td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td></tr>`).join('')}</tbody></table></div>
    <h3 style="margin:26px 0 8px">Passive forms (Unit 6)</h3><div class="scroll"><table class="stack"><thead><tr><th>Tense</th><th>Passive</th></tr></thead><tbody>${[["Present simple","is cleaned"],["Present continuous","is being cleaned"],["Past simple","was cleaned"],["Past continuous","was being cleaned"],["Present perfect","has been cleaned"],["Past perfect","had been cleaned"],["Future simple","will be cleaned"],["Future perfect","will have been cleaned"],["Modal","must / can be cleaned"],["Modal (past)","should have been cleaned"],["Infinitive","to be cleaned · to have been cleaned"],["-ing form","being cleaned · having been cleaned"]].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`;
@@ -278,14 +286,14 @@ function renderHistory(){
  if(hTab==='trouble')body=trouble.length?`<p><button class="btn pri" data-prac="trouble">Practise these ${trouble.length} cards</button></p>`+trouble.map(row).join(''):empty('No trouble cards yet. Cards appear here when you mark them “Still learning” twice, or more often wrong than right.');
  else if(hTab==='forgot')body=forgot.length?`<p><button class="btn pri" data-prac="forgot">Practise forgotten cards</button></p>`+forgot.map(row).join(''):empty('Nothing forgotten. A card shows up here when you had learned it and later marked it “Still learning”.');
  else if(hTab==='quiz')body=qm.length?qm.map(m=>{const u=UNITS[m.u-1];return `<div class="hrow" style="--c:${u.c}"><span class="dot"></span><div><b>${esc(m.q)}</b><small>Unit ${m.u} · you chose <s>${esc(m.picked)}</s> → <span class="right">${esc(m.right)}</span></small><small>${esc(m.why)}</small></div><span class="hn"><em class="bad">${m.n}✗</em>${m.c?` <em class="okk">${m.c}✓ since</em>`:''}<small>${ago(m.t)}</small></span></div>`}).join(''):empty('No quiz mistakes recorded yet.');
- else if(hTab==='verbs')body=vm.length?`<p><a class="btn pri" href="#toolkit-verbs" id="gov">Drill missed verbs</a></p>`+vm.map(([v,n])=>{const r=IRREG.find(x=>x[0]===v)||[v,'',''];return `<div class="hrow" style="--c:#d93a2b"><span class="dot"></span><div><b>${esc(r.join(' – '))}</b></div><span class="hn"><em class="bad">${n}✗</em></span></div>`}).join(''):empty('No missed verbs yet. Try the typing drill in the Toolkit.');
+ else if(hTab==='verbs')body=vm.length?`<p><a class="btn pri" href="#toolkit-verbs" id="gov">Drill missed verbs</a></p>`+vm.map(([v,n])=>{const r=IRREG.find(x=>x[0]===v)||[v,'',''];return `<div class="hrow" style="--c:#d5392a"><span class="dot"></span><div><b>${esc(r.join(' – '))}</b></div><span class="hn"><em class="bad">${n}✗</em></span></div>`}).join(''):empty('No missed verbs yet. Try the typing drill in the Toolkit.');
  else if(hTab==='log')body=S.log.length?S.log.slice(0,60).map(l=>`<div class="hrow" style="--c:${l.ok?'var(--ok)':'var(--bad)'}"><span class="dot"></span><div><b>${esc(l.txt||l.id)}</b><small>${{card:'Flashcard',quiz:'Quiz',verb:'Verb drill'}[l.type]||l.type} · ${l.ok?'right':'wrong'}</small></div><span class="hn"><small>${ago(l.t)}</small></span></div>`).join(''):empty('Your activity will appear here.');
  else body=`<p>Your history lives in this browser only. Copy it to keep a backup or move it to another device, then paste it back here.</p>
   <div class="fcnav" style="justify-content:flex-start"><button class="btn pri" id="hcopy">Copy my data</button><button class="btn" id="himp">Restore from pasted data</button><button class="btn bad" id="hreset">Reset all progress</button></div>
   <textarea id="hta" class="vin" rows="6" style="min-height:140px;padding:10px;font:13px/1.4 ui-monospace,monospace" aria-label="Backup data" placeholder="Paste a backup here, then press Restore"></textarea><p id="hmsg" role="status" class="muted"></p>`;
  $('#hbody').innerHTML=`<div class="hstats"><div><b>${rev}</b>card reviews</div><div><b>${H.length}</b>cards seen</div><div><b>${rev?Math.round(ys/rev*100):0}%</b>answered right</div><div><b>${streak}</b>day streak</div></div>
   <div class="spark" role="img" aria-label="Activity over the last 14 days">${days.map(([k,n,w])=>`<div title="${k}: ${n} answers"><i style="height:${Math.max(3,n/mx*100)}%;${n?'':'opacity:.25'}"></i><small>${w}</small></div>`).join('')}</div>
-  <div class="tabs scroll" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" data-h="${k}" aria-selected="${k===hTab}">${l}${n!=null?` <span class="cnt">${n}</span>`:''}</button>`).join('')}</div><div id="hlist">${body}</div>`;
+  <div class="tabs scroll" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" data-h="${k}" aria-controls="hlist" aria-selected="${k===hTab}">${l}${n!=null?` <span class="cnt">${n}</span>`:''}</button>`).join('')}</div><div id="hlist">${body}</div>`;
  $$('#hbody [data-h]').forEach(b=>b.onclick=()=>{hTab=b.dataset.h;renderHistory()});
  $$('#hbody [data-prac]').forEach(b=>b.onclick=()=>{const k=b.dataset.prac,ids=(k==='trouble'?trouble:forgot).map(x=>x[0]);const host=$('#hlist');host.style.setProperty('--u','#2f62d6');
   host.innerHTML='<p><button class="btn" id="hback">← Back to the list</button></p><div id="hp"></div>';host.querySelector('#hback').onclick=renderHistory;activePlayer=Player(host.querySelector('#hp'),()=>ids.map(id=>CM.get(id)),{showUnit:true})});

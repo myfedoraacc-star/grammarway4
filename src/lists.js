@@ -62,3 +62,7 @@ window.SPELLING = [
  ["Plurals","Most + s. -s, -ss, -sh, -ch, -x, -o → -es (boxes, tomatoes; but photos, pianos). Consonant + y → -ies. -f/-fe → -ves (knife → knives; but roofs, chiefs, cliffs)."],
  ["Comparatives","One syllable: double consonant after short vowel (big → bigger). -e → -r/-st (nice → nicer). Consonant + y → -ier/-iest."]
 ];
+
+// Unit of each phrasal verb box in the book, by base verb (checked against the book)
+(()=>{const BOX={be:1,break:1,bring:2,call:2,carry:2,come:3,cut:3,do:4,draw:4,fall:4,get:5,give:6,go:6,hold:7,keep:7,let:7,look:8,make:8,pass:8,pay:9,pull:9,put:9,run:10,see:10,set:11,stand:11,take:11,turn:12,wear:12,work:12};
+ PHRASAL.forEach(p=>{const v=p[0].split(' ')[0];p[2]=BOX[v]||0})})();

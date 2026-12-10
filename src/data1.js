@@ -346,7 +346,7 @@ UNITS.push({
   ["He drives very careful.","He drives very carefully.","Adverbs describe verbs."],
   ["a three-hours flight","a three-hour flight","Compound adjective = singular noun."],
   ["She works as a horse.","She works like a horse.","like = similarity; as = role."],
-  ["The coffee is quite strong enough hot.","The coffee is hot enough.","enough follows the adjective; don't stack modifiers."]
+  ["She's more taller than me.","She's taller than me.","Use -er or more, never both."]
  ],
  quiz:[
   ["She bought a ___ dress.",["silk beautiful long","beautiful long silk","long silk beautiful"],1,"Opinion → size → material."],
