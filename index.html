@@ -197,11 +197,12 @@ html{scrollbar-color:color-mix(in srgb,var(--u) 55%,transparent) transparent;scr
 </style>
 <header class="top"><div class="wrap">
  <a class="brand" href="#home"><i>4</i><span>Grammarway route</span></a>
- <a class="tchip" id="tchip" href="#today" hidden aria-label="Focus timer running"></a>
+ <a class="tmchip" id="tchip" href="#today" hidden aria-label="Focus timer running"></a>
  <nav class="nav" aria-label="Main">
   <a href="#home" data-n="home">Route</a>
   <a href="#today" data-n="today">Today</a>
   <a href="#topics" data-n="topics">Topics</a>
+  <a href="#bank" data-n="bank">Tests</a>
   <a href="#notes" data-n="notes">Notes</a>
   <a href="#toolkit" data-n="toolkit">Toolkit</a>
   <a href="#history" data-n="history">History</a>
@@ -481,8 +482,8 @@ mark.hl{border-radius:3px;padding:0 1px;color:inherit;cursor:pointer;box-decorat
 .goal{display:flex;gap:18px;align-items:center}.goal svg{width:110px;height:110px;flex:none}.goal h2{font-size:34px}.goal p{margin:4px 0 0}
 .timer{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.timer span{font:900 48px/1 var(--dsp);font-variant-numeric:tabular-nums}
 .set summary{cursor:pointer;font:800 18px var(--dsp);min-height:32px}.set p{margin:14px 0 8px;font-weight:700}
-.tchip{font:800 14px var(--dsp);padding:6px 10px;border-radius:99px;background:#1d7a46;color:#fff;text-decoration:none;font-variant-numeric:tabular-nums}
-.tchip[hidden]{display:none}
+.tmchip{font:800 14px var(--dsp);padding:6px 10px;border-radius:99px;background:#1d7a46;color:#fff;text-decoration:none;font-variant-numeric:tabular-nums}
+.tmchip[hidden]{display:none}
 .fc[data-sw=yes] .front,.fc[data-sw=yes] .back{box-shadow:inset 0 0 0 4px var(--ok)}
 .fc[data-sw=no] .front,.fc[data-sw=no] .back{box-shadow:inset 0 0 0 4px var(--bad)}
 .fc{touch-action:pan-y}
@@ -514,15 +515,57 @@ mark.hl{border-radius:3px;padding:0 1px;color:inherit;cursor:pointer;box-decorat
  <div class="wrap band"><div class="deckbar"><input id="nq" class="vin grow" type="search" placeholder="Search your notes" aria-label="Search your notes" style="max-width:420px"><button class="btn" id="ncopy" hidden>Copy all notes</button></div>
  <textarea id="nexport" class="vin" rows="6" hidden aria-label="All notes as text" style="padding:10px;margin-bottom:14px"></textarea><div id="nbody"></div></div>
 </section>
+
+<style>
+/* QUESTION BANK, daily challenge, mood, badges */
+.bkopts{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.bkopts p{margin:0;max-width:60ch}
+.bkopts .row{display:flex;gap:8px;flex-wrap:wrap}.bkopts .btn[aria-pressed=true]{border-color:var(--u);background:color-mix(in srgb,var(--u) 10%,var(--paper))}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.bkcard{position:relative;display:grid;grid-template-columns:56px 1fr;gap:12px;padding:16px;border-radius:16px;border:1px solid var(--line);border-left:6px solid var(--c);background:color-mix(in srgb,var(--paper) 94%,transparent);text-decoration:none;color:var(--ink)}
+.bkcard:hover{border-color:var(--c)}
+.bkn{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--c);color:#fff;font:900 24px var(--dsp)}
+.bkcard b{display:block;line-height:1.25}.bkcard small{display:block;color:var(--mute);font-size:13px}
+.bkcard .meter{grid-column:1/-1;margin-top:4px}.bkcard .meter b{background:var(--c)}
+.trbar{position:sticky;top:64px;z-index:5;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 0;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+@media(max-width:600px){.trbar{top:0}}
+.trtime{font:800 16px var(--dsp);font-variant-numeric:tabular-nums;margin-left:auto}.trtime.low{color:var(--bad)}
+.conf{display:flex;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}
+.conf button{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--paper);font-size:13px;font-weight:700}
+.conf button[aria-pressed=true]{border-color:var(--u);background:color-mix(in srgb,var(--u) 14%,var(--paper));color:var(--ink)}
+.trscore{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:10px 0 18px}.trscore svg{width:120px;height:120px;flex:none}.trscore h2{font-size:36px}.trscore p{margin:6px 0 0}
+.calib{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:18px}
+.calib div{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--paper) 94%,transparent)}
+.calib b{font:900 30px/1 var(--dsp);margin-right:6px}.calib small{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.trres h3{font-size:20px;margin:20px 0 10px}.trres .row{display:flex;gap:8px;flex-wrap:wrap}
+.wsi.blind{background:color-mix(in srgb,var(--bad) 6%,transparent)}.bs{color:var(--bad);font-style:normal;font-weight:700}
+.dc .wsq{font-size:1em}.dc .wso{margin-top:4px}
+.mood .seg{margin-top:4px}
+.badges{grid-column:1/-1}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 8px;border-radius:14px;border:1px dashed var(--line);opacity:.65}
+.bd.on{opacity:1;border-style:solid;border-color:color-mix(in srgb,#b8860b 50%,var(--line));background:color-mix(in srgb,#ffd36b 12%,var(--paper))}
+.medal{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--soft);color:var(--mute);font:900 15px var(--dsp);border:3px solid var(--line)}
+.bd.on .medal{background:radial-gradient(circle at 35% 30%,#fff3c4,#e2a92b);color:#5b3b00;border-color:#c98a10}
+.bd b{font-size:14px;line-height:1.2}.bd small{font-size:12px;color:var(--mute)}
+.tb{min-height:38px;font-size:14px;margin:0 0 6px}
+</style>
+<section class="view" id="v-bank" hidden>
+ <div class="uhead" style="--u:#5a4fcf"><div class="wrap" style="grid-template-columns:1fr"><div><h1>Question bank</h1><p>15 hard tests: one for each unit and three mixed final exams. Each test has three parts: choose, find the error, and rewrite.</p></div></div></div>
+ <div class="wrap band" id="bkbody"></div>
+</section>
+<section class="view" id="v-test" hidden>
+ <div class="uhead" id="trhead"></div>
+ <div class="wrap" id="trbody" style="padding-bottom:60px"></div>
+</section>
 <section class="view" id="v-search" hidden>
  <div class="wrap band"><h2 class="sec" id="shead">Search</h2><div id="stopics"></div><div class="results" id="sres"></div></div>
 </section>
 </main>
 
 <nav class="bnav" aria-label="Main">
- <a href="#home" data-n="home"><svg viewBox="0 0 24 24"><path d="M4 19c4-1 3-6 8-7s4-6 8-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>Route</a>
  <a href="#today" data-n="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>Today</a>
  <a href="#topics" data-n="topics"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Topics</a>
+ <a href="#bank" data-n="bank"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 9l2 2 4-4M8 15h8"/></svg>Tests</a>
  <a href="#notes" data-n="notes"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Notes</a>
  <a href="#toolkit" data-n="toolkit"><svg viewBox="0 0 24 24"><path d="M14 6l4 4-8 8H6v-4z"/><path d="M12 8l4 4"/></svg>Toolkit</a>
 </nav>
@@ -3029,6 +3072,475 @@ Object.assign(EX, {
  ["12-0",["c","\"Will you be home late?\" \"No, I ___.\"","won't|don't|willn't",0,"Short answer with will."]]
 ].forEach(([k,x])=>EX[k].push(x));
 
+// Question bank: original hard tests. Each test has 3 parts.
+// Items reuse the practice formats, plus a topic key ("unit-section") at the end:
+// c  [type, text, "opt|opt|opt|opt", correctIndex, why, topic]
+// f  [type, sentence, wrong words, correction, why, topic]
+// t  [type, first sentence, KEY, second sentence with ___, "answer|alt", why, topic]
+// w  [type, text with ___, BASE, "answer|alt", why, topic]
+window.TESTS = window.TESTS || [];
+TESTS.push(
+{id:1,title:"Tenses",units:[1],parts:[
+ [
+  ["c","By the time the rescue team arrived, the climbers ___ in the snow for over twelve hours.","had been trapped|were trapped|have been trapped|had trapped",0,"Duration before a past moment, passive → had been trapped.","1-6"],
+  ["c","I ___ to ring you all week, but something always comes up.","'ve been meaning|'d meant|mean|was meaning",0,"An unfinished period (all week, still now) → present perfect continuous.","1-3"],
+  ["c","Don't call at eight — we ___ dinner then. Call at ten, by which time we ___.","'ll be having / 'll have finished|'ll have / 'll finish|'re having / finish|'ll have had / 'll be finishing",0,"In progress at 8 → future continuous; complete by 10 → future perfect.","1-9"],
+  ["c","This is the first time I ___ a speech in front of so many people.","'ve given|gave|give|'m giving",0,"This is the first time … → present perfect.","1-2"],
+  ["c","She ___ the piano beautifully, but this evening she ___ terribly — she must be nervous.","plays / is playing|is playing / plays|played / was playing|has played / plays",0,"General ability → simple; what's happening this evening → continuous.","1-1"],
+  ["c","When I got to the station, I realised I ___ my ticket on the kitchen table.","'d left|left|was leaving|have left",0,"Earlier than another past action → past perfect.","1-6"],
+  ["c","Our flight ___ at 06:40, so we need to leave home by four.","leaves|will leave|is leaving|has left",0,"Timetables use the present simple.","1-0"],
+  ["c","I'll lend you the book as soon as I ___ it.","'ve finished|'ll finish|'ll have finished|finished",0,"Time clause about the future → present perfect, never will.","1-10"]
+ ],[
+  ["f","I have been knowing Sara since we were at primary school together.","been knowing","known","know is a state verb: I have known."],
+  ["f","When I was a child, we would live in a small house near the river.","would","used to","would isn't used for past states."],
+  ["f","The phone rang while I had a shower, so I missed the call.","had","was having","The longer, interrupted action → past continuous."],
+  ["f","By the end of next year, they will be finishing the new metro line.","will be finishing","will have finished","Complete before a future time → future perfect."],
+  ["f","Prices are rising steadily since the beginning of the year.","are rising","have been rising","since + an action continuing to now → present perfect continuous."],
+  ["f","She is used to work long hours, so the new job doesn't scare her.","work","working","be used to + -ing."],
+  ["f","He hardly never misses a training session, even in winter.","hardly never","hardly ever|almost never","hardly is already negative: hardly ever."],
+  ["f","Before she will leave for Canada, she'll have to sell her flat.","will leave","leaves","No will after before in a future time clause."]
+ ].map((x,i)=>[...x,["1-5","1-8","1-6","1-9","1-3","1-8","1-4","1-10"][i]]),[
+  ["t","I haven't been to the theatre for ages.","LAST","The ___ to the theatre was ages ago.","last time I went|last time I was","the last time + past simple.","1-7"],
+  ["t","It's three years since I last saw my cousin.","SEEN","I ___ three years.","haven't seen my cousin for|have not seen my cousin for","Present perfect + for.","1-2"],
+  ["t","She started working here in 2015 and she's still here.","BEEN","She ___ 2015.","has been working here since|has been working since|'s been working here since","Duration up to now → present perfect continuous + since.","1-3"],
+  ["t","Driving on the left still feels strange to me.","USED","I'm still not ___ on the left.","used to driving","be used to + -ing.","1-8"],
+  ["t","The meeting will start before I arrive.","STARTED","By the time I arrive, the meeting ___ .","will have started","Complete before a future moment → future perfect.","1-9"],
+  ["t","We were just about to leave when the phone rang.","POINT","We were on ___ when the phone rang.","the point of leaving","be on the point of + -ing.","1-11"],
+  ["t","I've never eaten such delicious plov.","EVER","This is the most delicious plov I ___ .","have ever eaten|'ve ever eaten","Superlative + present perfect + ever.","1-2"],
+  ["t","He started the essay at nine and was still writing it at midnight.","BEEN","By midnight, he ___ the essay for three hours.","had been writing","Duration up to a past moment → past perfect continuous.","1-6"]
+ ]
+]},
+{id:2,title:"Infinitives, -ing forms and participles",units:[2],parts:[
+ [
+  ["c","We regret ___ you that your application has been unsuccessful.","to inform|informing|to have informed|inform",0,"regret to = formal bad news now.","2-6"],
+  ["c","The suspect denied ___ anywhere near the scene of the crime.","having been|to have been|to be|have been",0,"deny + -ing (perfect for an earlier time).","2-1"],
+  ["c","She was made ___ the whole essay again.","to rewrite|rewrite|rewriting|rewritten",0,"Passive of make → be made to.","2-4"],
+  ["c","It's no good ___ to persuade him — he never changes his mind.","trying|to try|try|tried",0,"It's no good + -ing.","2-3"],
+  ["c","The bridge is said ___ in just eighteen months.","to have been built|to be built|to build|having been built",0,"Past and passive → to have been + p.p.","2-0"],
+  ["c","I'll never forget ___ the summit just as the sun came up.","reaching|to reach|reach|to have reached",0,"forget + -ing = a memory.","2-6"],
+  ["c","The windows badly need ___, but nobody has the time.","cleaning|to clean|clean|be cleaned",0,"need + -ing has a passive meaning.","2-7"],
+  ["c","___ the instructions twice, she began to assemble the shelves.","Having read|Reading having|Read|To have read",0,"Finished before the next action → Having + p.p.","2-9"]
+ ],[
+  ["f","He suggested us to take the earlier train.","us to take","that we take|taking","suggest + -ing or a that-clause."],
+  ["f","I'm really looking forward to meet your parents.","meet","meeting","to is a preposition here → -ing."],
+  ["f","She lets her children to stay up late on Fridays.","to stay","stay","let + object + bare infinitive."],
+  ["f","The documentary was so bored that half the audience left.","bored","boring","The thing causing the feeling → -ing."],
+  ["f","It was very generous for you to pay for everyone's dinner.","for","of","Character adjectives: generous of you."],
+  ["f","They don't permit to smoke anywhere on the campus.","to smoke","smoking","permit with no object → -ing."],
+  ["f","The water was enough warm for the children to swim in.","enough warm","warm enough","enough goes after the adjective."],
+  ["f","Do you remember to lock the door when we left this morning?","to lock","locking","Recalling a past action → remember + -ing."]
+ ].map((x,i)=>[...x,["2-3","2-3","2-4","2-9","2-2","2-7","2-8","2-6"][i]]),[
+  ["t","It's a pity I didn't learn to swim as a child.","REGRET","I ___ to swim as a child.","regret not learning|regret not having learnt|regret not having learned","regret + (not) -ing about the past.","2-6"],
+  ["t","People think the painting was stolen in the 1970s.","THOUGHT","The painting ___ in the 1970s.","is thought to have been stolen","Personal passive with a perfect passive infinitive.","2-0"],
+  ["t","He was too young to see the film on his own.","ENOUGH","He wasn't ___ the film on his own.","old enough to see","not + adjective + enough + to.","2-8"],
+  ["t","My parents didn't let me go to the concert.","ALLOWED","I ___ to the concert.","wasn't allowed to go|was not allowed to go","let → be allowed to.","2-4"],
+  ["t","Everyone must arrive on time — that's essential.","FOR","It's essential ___ on time.","for everyone to arrive","Different subject → for + person + to-infinitive.","2-5"],
+  ["t","After she had finished her degree, she moved abroad.","HAVING","___ her degree, she moved abroad.","Having finished","Perfect participle clause.","2-9"],
+  ["t","There's no point in arguing with him.","WORTH","It ___ with him.","isn't worth arguing|is not worth arguing|'s not worth arguing","It's not worth + -ing.","2-3"],
+  ["t","Somebody should repair this chair.","NEEDS","This chair ___ .","needs repairing|needs to be repaired","need + -ing (passive meaning).","2-7"]
+ ]
+]},
+{id:3,title:"Adjectives, adverbs and comparisons",units:[3],parts:[
+ [
+  ["c","She bought a ___ rug at the bazaar.","beautiful old Persian woollen|Persian beautiful old woollen|old beautiful woollen Persian|woollen Persian old beautiful",0,"Opinion → age → origin → material.","3-0"],
+  ["c","The ___ you leave, the ___ the traffic will be.","earlier / lighter|early / light|earliest / lightest|more early / more light",0,"the + comparative, the + comparative.","3-4"],
+  ["c","This year's results are ___ better than last year's.","considerably|very|too|most",0,"Use considerably/much/far with comparatives, not very.","3-3"],
+  ["c","He's been working very ___ lately and ___ ever goes out.","hard / hardly|hardly / hard|hard / hard|hardly / hardly",0,"hard = with effort; hardly = almost not.","3-1"],
+  ["c","Of the two candidates, Rustam is ___.","the more experienced|the most experienced|more experienced than|most experienced",0,"Comparing two in formal English → the + comparative.","3-2"],
+  ["c","The new stadium holds ___ the old one.","three times as many people as|three times more as people|as many three times people as|three times as much people than",0,"multiple + as many/much + noun + as.","3-4"],
+  ["c","Please speak ___ — the baby's just fallen asleep.","more quietly|quietlier|more quiet|quietly more",0,"Comparative of an -ly adverb → more + adverb.","3-2"],
+  ["c","___ his brother, Timur is very shy.","Like|As|Alike|Such as",0,"Like = similar to. As would mean 'in the role of'.","3-5"]
+ ],[
+  ["f","My grandmother is the elder member of our family.","elder","eldest|oldest","Superlative needed: the eldest/oldest."],
+  ["f","She was an afraid child who never went out after dark.","afraid","frightened|scared","afraid can't come before a noun."],
+  ["f","That was by far the more exciting match of the tournament.","more","most","by far + superlative."],
+  ["f","The flight was much more cheaper than we had expected.","more cheaper","cheaper","Don't use more with -er."],
+  ["f","We went on a two-weeks holiday to Turkey last summer.","two-weeks","two-week","Compound adjective: singular noun."],
+  ["f","He smiled friendly at the new students.","friendly","in a friendly way","friendly is an adjective, not an adverb."],
+  ["f","Your essay is quite similar than mine.","than","to","similar to."],
+  ["f","She sings as good as a professional.","good","well","The verb needs an adverb: well."]
+ ].map((x,i)=>[...x,["3-2","3-0","3-3","3-3","3-0","3-1","3-4","3-1"][i]]),[
+  ["t","I've never seen such a boring film.","MOST","It's the ___ seen.","most boring film I've ever|most boring film I have ever","Superlative + present perfect.","3-2"],
+  ["t","Ali is much shorter than his brother.","NOWHERE","Ali is ___ his brother.","nowhere near as tall as","nowhere near as … as = much less.","3-4"],
+  ["t","As you get older, you become wiser.","THE","___ you get, the wiser you become.","The older","the + comparative, the + comparative.","3-4"],
+  ["t","Prices are going up all the time.","AND","Prices are getting ___ .","higher and higher","comparative and comparative = gradual change.","3-4"],
+  ["t","This hotel is far better than the one we stayed in last year.","NOT","The hotel we stayed in last year was ___ this one.","not nearly as good as|not as good as|not anywhere near as good as","not (nearly) as … as.","3-4"],
+  ["t","Her new job pays double what her old one did.","AS","Her new job pays ___ her old one.","twice as much as","twice as much as.","3-4"],
+  ["t","Nobody in the team runs faster than Lola.","FASTEST","Lola is ___ the team.","the fastest runner in|the fastest in","Superlative + in.","3-2"],
+  ["t","He drives more carefully than his sister.","CARELESS","His sister is ___ than him.","a more careless driver","Change adverb + verb into adjective + noun.","3-1"]
+ ]
+]},
+{id:4,title:"Nouns, articles and word formation",units:[4],parts:[
+ [
+  ["c","Could you give me ___ on how to write a CV?","some advice|an advice|some advices|a few advice",0,"advice is uncountable.","4-1"],
+  ["c","___ Andes stretch along ___ west coast of South America.","The / the|— / the|The / —|— / —",0,"Mountain ranges and compass regions take the.","4-5"],
+  ["c","The news about the factory closures ___ shocked the whole town.","has|have|are|were",0,"news takes a singular verb.","4-3"],
+  ["c","He was taken to ___ hospital after the crash, and his wife went to ___ hospital to see him.","— / the|the / —|the / the|a / a",0,"As a patient: no article; visiting the building: the.","4-5"],
+  ["c","I need ___ scissors to cut this ribbon.","a pair of|a piece of|a couple|one",0,"Pair nouns are counted with a pair of.","4-3"],
+  ["c","Several ___ stopped to help the injured cyclist.","passers-by|passer-bys|passers-bys|passer-by's",0,"Plural goes on the main noun.","4-2"],
+  ["c","Most of the ___ was destroyed in the fire.","equipment|equipments|equipment's|equipments'",0,"equipment is uncountable.","4-1"],
+  ["c","She plays ___ cello in ___ orchestra in Tashkent.","the / an|— / an|the / the|a / an",0,"Instruments take the; a non-specific orchestra takes an.","4-5"]
+ ],[
+  ["f","We had a terrible weather during our holiday.","a","—","weather is uncountable: no a."],
+  ["f","The police has arrested two men in connection with the robbery.","has","have","police takes a plural verb."],
+  ["f","She is studying the economics at university.","the","—","School subjects take no article."],
+  ["f","His behaviour at the meeting was completely unresponsible.","unresponsible","irresponsible","ir- before r."],
+  ["f","Two sheeps escaped from the farm last night.","sheeps","sheep","sheep is the same in the plural."],
+  ["f","I'm just going to the cash machine to get some moneys.","moneys","money","money is uncountable."],
+  ["f","Physics are my favourite subject this year.","are","is","School subjects take a singular verb."],
+  ["f","The interview was conducted by a very experienced interviewee.","interviewee","interviewer","-er = the one who asks; -ee = the one asked."]
+ ].map((x,i)=>[...x,["4-1","4-3","4-5","4-6","4-0","4-1","4-3","4-6"][i]]),[
+  ["w","The ___ of the new law caused protests across the country.","INTRODUCE","introduction","Noun from a verb: -tion.","4-6"],
+  ["w","Her ___ to help others is truly admirable.","WILLING","willingness","Noun from an adjective: -ness.","4-6"],
+  ["w","The instructions were completely ___ and very confusing.","LOGIC","illogical","il- + logic + -al.","4-6"],
+  ["w","The ___ between the two families lasted for generations.","FRIEND","friendship","-ship for a relationship.","4-6"],
+  ["w","The film was criticised for its ___ of violence.","PORTRAY","portrayal","Noun from a verb: -al.","4-6"],
+  ["t","There is a lot of furniture in the room.","PIECES","There are ___ in the room.","a lot of pieces of furniture|lots of pieces of furniture|many pieces of furniture","Make uncountable nouns countable with pieces of.","4-1"],
+  ["w","Many towns in the region suffer from high ___.","EMPLOY","unemployment","un- + employ + -ment.","4-6"],
+  ["w","She was praised for the ___ of her research.","ORIGINAL","originality","Noun from an adjective: -ity.","4-6"]
+ ]
+]},
+{id:5,title:"Modal verbs",units:[5],parts:[
+ [
+  ["c","You ___ bought me a present — but thank you, it's lovely!","needn't have|didn't need to|mustn't have|couldn't have",0,"Not necessary, but done → needn't have + p.p.","5-2"],
+  ["c","He ___ seen me; he walked right past without saying hello.","can't have|mustn't have|needn't have|shouldn't have",0,"Sure it didn't happen → can't have.","5-3"],
+  ["c","The fire spread quickly, but all the guests ___ escape.","were able to|could|can|might",0,"A single achievement → was/were able to.","5-1"],
+  ["c","Passengers ___ use mobile phones during take-off.","are not allowed to|don't have to|needn't|haven't to",0,"A rule that forbids → not allowed to.","5-4"],
+  ["c","I'm not sure where Kamila is. She ___ be in the library, or she ___ gone home.","could / might have|must / can't have|can / must have|should / mustn't have",0,"Possibility now → could; possibility in the past → might have.","5-3"],
+  ["c","You ___ to have told her the truth — she would have understood.","ought|should|must|had",0,"ought to have + p.p. = criticism of the past.","5-5"],
+  ["c","We ___ wear a uniform at my old school, but now we can wear what we like.","had to|must|should|ought",0,"Past obligation → had to.","5-2"],
+  ["c","The parcel was posted on Monday, so it ___ arrive by Thursday at the latest.","should|must|can|would",0,"should = what we expect will probably happen.","5-3"]
+ ],[
+  ["f","You mustn't come to the meeting if you're busy — it's optional.","mustn't","don't have to","Optional → don't have to; mustn't means forbidden."],
+  ["f","She can't have forgot about the party — I reminded her this morning.","forgot","forgotten","Modal + have + past participle."],
+  ["f","After three hours, he could finally repair the engine.","could","was able to|managed to","A single achievement → was able to."],
+  ["f","\"May I use your phone?\" \"Of course you might.\"","might","can|may","Give permission with can or may."],
+  ["f","You had better to call your parents before they start to worry.","to call","call","had better + bare infinitive."],
+  ["f","We didn't need to hurry, but we did, so we arrived far too early.","didn't need to hurry","needn't have hurried","We hurried unnecessarily → needn't have hurried."],
+  ["f","Who may be ringing the doorbell at this time of night?","may","could|might","may isn't used in questions about possibility."],
+  ["f","Students are supposed handing in their essays by Friday.","handing","to hand","be supposed + to-infinitive."]
+ ].map((x,i)=>[...x,["5-2","5-3","5-1","5-4","5-5","5-2","5-3","5-6"][i]]),[
+  ["t","I'm sure he didn't take your umbrella.","CAN'T","He ___ your umbrella.","can't have taken|cannot have taken","Sure it didn't happen → can't have + p.p.","5-3"],
+  ["t","It wasn't necessary for you to cook, but thanks.","NEEDN'T","You ___ , but thanks.","needn't have cooked|need not have cooked","Done but unnecessary.","5-2"],
+  ["t","It was wrong of you to shout at him.","SHOULDN'T","You ___ at him.","shouldn't have shouted|should not have shouted","Criticism of the past.","5-5"],
+  ["t","Perhaps she missed the bus.","MIGHT","She ___ the bus.","might have missed","Possibility in the past.","5-3"],
+  ["t","It's against the rules to park here.","ALLOWED","You ___ here.","aren't allowed to park|are not allowed to park|'re not allowed to park","Rules → be allowed to.","5-4"],
+  ["t","Everyone expects the results to be published soon.","SUPPOSED","The results ___ published soon.","are supposed to be","be supposed to = expected.","5-6"],
+  ["t","I strongly advise you to see a lawyer.","BETTER","You ___ a lawyer.","had better see|'d better see","had better + bare infinitive.","5-5"],
+  ["t","Despite the noise, I managed to get some sleep.","ABLE","Despite the noise, I ___ some sleep.","was able to get","managed to = was able to.","5-1"]
+ ]
+]}
+);
+
+// Question bank, tests 6-10 (original).
+const _tag=(list,keys)=>list.map((x,i)=>[...x,keys[i]]);
+TESTS.push(
+{id:6,title:"The passive and causative",units:[6],parts:[
+ [
+  ["c","The suspect is believed ___ the country using a false passport.","to have left|to leave|having left|to be leaving",0,"Earlier action → perfect infinitive after is believed.","6-3"],
+  ["c","Our flat ___ at the moment, so we're staying with my parents.","is being redecorated|is redecorated|has been redecorating|is redecorating",0,"In progress now, passive → is being + p.p.","6-0"],
+  ["c","I'm going to ___ next week — it's getting far too long.","have my hair cut|cut my hair by someone|have cut my hair|get cut my hair",0,"have + object + past participle.","6-4"],
+  ["c","The children were made ___ the classroom before they went home.","to tidy|tidy|tidying|tidied",0,"Passive make → be made to.","6-3"],
+  ["c","By the time we got to the box office, all the tickets ___.","had been sold|were sold|have been sold|had sold",0,"Completed before a past moment, passive → had been sold.","6-0"],
+  ["c","Not a single complaint ___ since the new system was introduced.","has been received|was received|has received|is received",0,"since → present perfect passive.","6-0"],
+  ["c","The window was smashed ___ a stone thrown ___ a passer-by.","with / by|by / with|with / with|by / by",0,"with + the object used; by + the person.","6-2"],
+  ["c","Some errors ___ in your account, and we apologise for any inconvenience.","have been made|have made|were making|have been making",0,"The passive is tactful: it avoids saying who made the mistake.","6-1"]
+ ],_tag([
+  ["f","The new hospital will be open by the mayor next spring.","open","opened","Passive needs the past participle."],
+  ["f","The baby was looked by her grandmother while her parents were away.","looked","looked after","Keep the preposition of a phrasal verb."],
+  ["f","We were let to leave work early on Friday.","let","allowed","let has no normal passive → be allowed to."],
+  ["f","The meeting has been postponed by them until next week.","by them","—","Leave out a vague agent like by them."],
+  ["f","I had stolen my bike outside the library yesterday.","had stolen my bike","had my bike stolen","Bad experience → have + object + p.p."],
+  ["f","The thief is said to escape through the back window last night.","to escape","to have escaped","A past event → perfect infinitive."],
+  ["f","All the essays must be hand in by Monday.","hand","handed","Modal passive: be + past participle."],
+  ["f","The streets were being clean when we arrived.","clean","cleaned","Past continuous passive: being + p.p."]
+ ],["6-0","6-3","6-3","6-2","6-4","6-3","6-3","6-0"]),[
+  ["t","They are building a new school near our house.","BUILT","A new school ___ near our house.","is being built","Present continuous passive.","6-0"],
+  ["t","Someone broke into our car last night.","HAD","We ___ last night.","had our car broken into","have something done for a bad experience.","6-4"],
+  ["t","People say that the castle is haunted.","SAID","The castle ___ haunted.","is said to be","Personal passive.","6-3"],
+  ["t","A professional photographer is going to take our wedding photos.","HAVING","We ___ by a professional photographer.","are having our wedding photos taken","have + object + p.p.","6-4"],
+  ["t","They should have warned us about the delay.","BEEN","We ___ about the delay.","should have been warned","Modal perfect passive.","6-3"],
+  ["t","Nobody has cleaned this room for weeks.","BEEN","This room ___ for weeks.","hasn't been cleaned|has not been cleaned","Present perfect passive.","6-0"],
+  ["t","It is thought that the company lost millions last year.","THOUGHT","The company ___ millions last year.","is thought to have lost","Personal passive, past event.","6-3"],
+  ["t","My boss made me work late on Friday.","MADE","I ___ late on Friday.","was made to work","be made to.","6-3"]
+ ]
+]},
+{id:7,title:"Reported speech",units:[7],parts:[
+ [
+  ["c","'I've been waiting for an hour,' she complained. → She complained that she ___ for an hour.","had been waiting|has been waiting|was waiting|waited",0,"Present perfect continuous → past perfect continuous.","7-1"],
+  ["c","He asked me ___ to the party the following weekend.","whether I was going|if was I going|was I going|whether am I going",0,"Reported yes/no question: whether + statement order.","7-5"],
+  ["c","'Don't touch the wires!' → The electrician warned us ___ the wires.","not to touch|to not touching|don't touch|against to touch",0,"warn + object + not to.","7-6"],
+  ["c","'Shall we go for a walk?' → She ___ for a walk.","suggested going|suggested us to go|suggested to go|told going",0,"suggest + -ing.","7-6"],
+  ["c","'You broke my laptop!' → He accused his brother ___ his laptop.","of breaking|for breaking|to break|that he broke",0,"accuse sb of + -ing.","7-7"],
+  ["c","On Monday Aziz said, 'I'll call you tomorrow.' On Tuesday you tell a friend: 'Aziz said he'd call me ___.'","today|the next day|tomorrow|the following day",0,"Reported on the same day it refers to → today. Time words follow when you report.","7-3"],
+  ["c","'Where did you buy that jacket?' → She wanted to know where ___ that jacket.","I had bought|had I bought|did I buy|I bought it",0,"Statement order and backshift.","7-5"],
+  ["c","Months ago Laylo told me, 'I'm living in Paris.' She has moved since. → Laylo told me she ___ in Paris.","was living|is living|has lived|lives",0,"Out of date now → backshift the tense.","7-0"]
+ ],_tag([
+  ["f","She said me that she would be late for dinner.","said me","told me","say doesn't take a person directly."],
+  ["f","He asked me where did I live.","did I live","I lived","Statement word order in reported questions."],
+  ["f","The teacher explained us that the test had been cancelled.","explained us","explained to us","explain to someone."],
+  ["f","She told that she had never been to Samarkand before.","told","said","tell needs a person; otherwise say."],
+  ["f","He apologised to be late for the interview.","to be","for being","apologise for + -ing."],
+  ["f","They asked us if we can help them move house the next day.","can","could","Backshift: can → could."],
+  ["f","My friend insisted to pay for the meal.","to pay","on paying","insist on + -ing."],
+  ["f","She said she had seen him two days ago.","ago","before","In reported speech, ago → before."]
+ ],["7-4","7-5","7-7","7-4","7-7","7-1","7-7","7-3"]),[
+  ["t","'Can you help me with my bags?' the old man asked me.","ASKED","The old man ___ with his bags.","asked me to help him|asked if I could help him|asked me if I could help him","Request → ask + person + to.","7-6"],
+  ["t","'I didn't steal the money,' he said.","DENIED","He ___ the money.","denied stealing|denied having stolen","deny + -ing.","7-7"],
+  ["t","'You should apply for the job,' my teacher said to me.","ADVISED","My teacher ___ for the job.","advised me to apply","advise + person + to.","7-7"],
+  ["t","'Have you finished your homework?' Dad asked me.","WHETHER","Dad asked ___ my homework.","me whether I had finished|whether I had finished","whether + statement order + backshift.","7-5"],
+  ["t","'I'm sorry I forgot your birthday,' she said to him.","APOLOGISED","She ___ his birthday.","apologised for forgetting|apologised for having forgotten|apologised to him for forgetting","apologise for + -ing.","7-7"],
+  ["t","'Let's eat out tonight,' said Kamol.","SUGGESTED","Kamol ___ that night.","suggested eating out|suggested that we eat out|suggested that we should eat out","suggest + -ing or that-clause.","7-6"],
+  ["t","'Don't forget to bring your passports,' she told us.","REMINDED","She ___ our passports.","reminded us to bring","remind + person + to.","7-7"],
+  ["t","'I'll definitely be on time,' he said.","PROMISED","He ___ on time.","promised to be|promised that he would be","promise + to-infinitive.","7-7"]
+ ]
+]},
+{id:8,title:"Emphasis and inversion",units:[8],parts:[
+ [
+  ["c","Not until the plane had landed ___ how frightened I had been.","did I realise|I realised|realised I|had I realise",0,"Not until … → inversion in the main clause.","8-1"],
+  ["c","Little ___ that her life was about to change forever.","did she know|she knew|knew she|she did know",0,"Little (= not at all) + inversion.","8-1"],
+  ["c","___ the weather improve, the match will go ahead as planned.","Should|Were|Had|If",0,"Should + subject + verb = if (Type 1).","8-1"],
+  ["c","So complicated ___ that nobody could follow it.","was the plot|the plot was|did the plot|the plot did",0,"So + adjective at the start → inversion with be.","8-1"],
+  ["c","___ I need right now is a long, hot bath.","What|That|Which|It",0,"What + clause + is = emphasis.","8-0"],
+  ["c","It was only when she spoke ___ I recognised her.","that|when|which|then",0,"Cleft sentence: It was … that.","8-0"],
+  ["c","Under no circumstances ___ to open this door.","are passengers allowed|passengers are allowed|allowed passengers are|passengers allowed are",0,"Negative phrase at the start → inversion.","8-1"],
+  ["c","Hardly had the concert started ___ the power went off.","when|than|that|then",0,"Hardly … when.","8-1"]
+ ],_tag([
+  ["f","Never I have tasted such delicious bread.","I have","have I","Inversion after Never."],
+  ["f","No sooner had he sat down when the phone rang.","when","than","No sooner … than."],
+  ["f","Only after the exam I realised my mistake.","I realised","did I realise","Only after … → inversion."],
+  ["f","Not only she sings, but she also writes her own songs.","she sings","does she sing","Not only + auxiliary + subject."],
+  ["f","What I like most about her are her honesty.","are","is","What-clauses take a singular verb here (her honesty)."],
+  ["f","Into the room ran he, shouting for help.","ran he","he ran","No inversion with a pronoun subject."],
+  ["f","Rarely we see such talented young players.","we see","do we see","Inversion after Rarely."],
+  ["f","Had I knew about the problem, I would have helped.","knew","known","Had + subject + past participle."]
+ ],["8-1","8-1","8-1","8-1","8-0","8-1","8-1","8-1"]),[
+  ["t","I didn't realise who she was until she smiled.","UNTIL","Not ___ who she was.","until she smiled did I realise","Not until + clause + inversion.","8-1"],
+  ["t","If you should need any help, just call me.","SHOULD","___ any help, just call me.","Should you need","Inverted Type 1.","8-1"],
+  ["t","He had no idea that he was being followed.","LITTLE","___ that he was being followed.","Little did he know|Little did he realise","Little + inversion.","8-1"],
+  ["t","I only understood the problem when I read the report.","ONLY","___ I read the report did I understand the problem.","Only when|Only after","Only when … + inversion.","8-1"],
+  ["t","Maryam broke the vase, not her brother.","WHO","It ___ the vase, not her brother.","was Maryam who broke|was Maryam that broke","Cleft sentence.","8-0"],
+  ["t","If I had known about the traffic, I'd have left earlier.","HAD","___ about the traffic, I'd have left earlier.","Had I known","Inverted Type 3.","8-1"],
+  ["t","You must not leave the building under any circumstances.","NO","Under ___ leave the building.","no circumstances must you|no circumstances should you","Under no circumstances + inversion.","8-1"],
+  ["t","As soon as we arrived, it started to rain.","SOONER","No ___ than it started to rain.","sooner had we arrived","No sooner had … than.","8-1"]
+ ]
+]},
+{id:9,title:"Conditionals, wishes and preferences",units:[9],parts:[
+ [
+  ["c","If I ___ that you were coming, I'd have baked a cake.","had known|knew|would know|have known",0,"Type 3: if + past perfect.","9-0"],
+  ["c","If she hadn't missed the flight, she ___ in Rome now.","would be|would have been|will be|had been",0,"Mixed: past condition → present result.","9-0"],
+  ["c","I'd rather you ___ anyone about this yet.","didn't tell|don't tell|not tell|hadn't told",0,"would rather + other person + past simple (present/future).","9-4"],
+  ["c","It's high time the government ___ something about pollution.","did|does|will do|has done",0,"It's high time + past simple.","9-5"],
+  ["c","___ your help, I would never have finished on time.","But for|Unless|Without of|If not",0,"but for + noun = if it hadn't been for.","9-1"],
+  ["c","I wish you ___ leaving your clothes all over the floor!","would stop|stopped|had stopped|will stop",0,"wish + would = annoyance at someone's habit.","9-3"],
+  ["c","You can borrow the car ___ you're back before midnight.","provided|unless|in case|even if",0,"provided = only if.","9-1"],
+  ["c","If you ___ see Dilnoza, could you give her this note?","should|would|will be|are to",0,"should in the if-clause = if by chance.","9-2"]
+ ],_tag([
+  ["f","If I would have more time, I'd learn to play the dutar.","would have","had","Type 2: if + past simple."],
+  ["f","I wish I can speak Japanese.","can","could","wish + could for ability."],
+  ["f","Unless you don't hurry, you'll miss the train.","don't hurry","hurry","unless already means if not."],
+  ["f","You'd better not to tell her about the surprise.","to tell","tell","had better (not) + bare infinitive."],
+  ["f","I'd rather walking than take the bus.","walking","walk","would rather + bare infinitive."],
+  ["f","If only I listened to your advice last year!","listened","had listened","Past regret → past perfect."],
+  ["f","It's time we go home — it's nearly midnight.","go","went","It's time + subject + past simple."],
+  ["f","If it will rain tomorrow, the picnic will be cancelled.","will rain","rains","No will in the if-clause."]
+ ],["9-0","9-3","9-1","9-4","9-4","9-3","9-5","9-0"]),[
+  ["t","I didn't study, so I failed the exam.","HAD","If I ___ failed the exam.","had studied, I wouldn't have|had studied, I would not have","Type 3.","9-0"],
+  ["t","I regret not taking that job.","WISH","I ___ that job.","wish I had taken|wish I'd taken","wish + past perfect.","9-3"],
+  ["t","It annoys me that you keep interrupting.","WOULD","I wish ___ interrupting.","you would stop|you'd stop","wish + would.","9-3"],
+  ["t","I'd prefer you not to smoke in the car.","RATHER","I'd ___ in the car.","rather you didn't smoke|rather you did not smoke","would rather + past simple.","9-4"],
+  ["t","You'll only pass if you work harder.","UNLESS","You won't pass ___ harder.","unless you work","unless = if not.","9-1"],
+  ["t","Without the map, we would have got lost.","BEEN","If it ___ the map, we would have got lost.","hadn't been for|had not been for","If it hadn't been for.","9-1"],
+  ["t","We should have left for the airport already.","TIME","It's ___ for the airport.","high time we left|time we left","It's (high) time + past simple.","9-5"],
+  ["t","I didn't take an umbrella, so now I'm soaked.","WOULDN'T","If I had taken an umbrella, I ___ now.","wouldn't be soaked|would not be soaked","Mixed: past condition → present result.","9-0"]
+ ]
+]},
+{id:10,title:"Clauses and linking words",units:[10],parts:[
+ [
+  ["c","___ the fact that he was exhausted, he kept working.","Despite|Although|However|In spite",0,"despite the fact that + clause.","10-4"],
+  ["c","She left early ___ miss the last bus.","so as not to|so that not|in order to not|for not",0,"Negative purpose → so as not to.","10-3"],
+  ["c","The man ___ car had been towed away was furious.","whose|who's|which|that his",0,"Possession → whose.","10-5"],
+  ["c","It was ___ that we stayed indoors all day.","such awful weather|so awful weather|such an awful weather|so an awful weather",0,"such + adjective + uncountable noun (no a).","10-1"],
+  ["c","My grandfather, ___ is 92, still walks to the market every day.","who|that|which|whom",0,"Non-defining clause about a person → who.","10-5"],
+  ["c","I lent him the money, ___ turned out to be a big mistake.","which|what|that|it",0,"which refers to the whole previous clause.","10-5"],
+  ["c","We'll stay in the shelter ___ the storm passes.","until|by|during|since",0,"until = up to the moment that.","10-0"],
+  ["c","He spoke slowly ___ the children could understand him.","so that|in order to|such that|so as",0,"Purpose with a different subject → so that.","10-3"]
+ ],_tag([
+  ["f","Despite of the rain, the festival went ahead.","of","—","despite never takes of."],
+  ["f","Although she was tired, but she finished the report.","but","—","Don't combine although and but."],
+  ["f","The hotel where we stayed in was very comfortable.","in","—","where already includes the preposition."],
+  ["f","My sister, that lives in Namangan, is a dentist.","that","who","No that in non-defining clauses."],
+  ["f","It was so a hot day that we went swimming.","so a","such a","such a + adjective + noun."],
+  ["f","The flight was delayed because of the fog was very thick.","because of","because","because + clause."],
+  ["f","I'll wait here until you will finish your lesson.","will finish","finish","No will in time clauses."],
+  ["f","I took a jacket in case of it got cold.","in case of","in case","in case + clause."]
+ ],["10-4","10-4","10-5","10-5","10-1","10-2","10-0","10-3"]),[
+  ["t","Although it was raining, we went for a walk.","SPITE","In ___ , we went for a walk.","spite of the rain|spite of the fact that it was raining","in spite of + noun or the fact that.","10-4"],
+  ["t","The book was so good that I couldn't put it down.","SUCH","It ___ that I couldn't put it down.","was such a good book","such a + adjective + noun.","10-1"],
+  ["t","I'm saving money because I want to buy a car.","ORDER","I'm saving money ___ a car.","in order to buy","in order to = purpose.","10-3"],
+  ["t","The match was cancelled because the weather was bad.","DUE","The match was cancelled ___ weather.","due to the bad","due to + noun.","10-2"],
+  ["t","That's the woman. Her son won the competition.","WHOSE","That's the woman ___ the competition.","whose son won","whose = possession.","10-5"],
+  ["t","She was ill, but she went to work.","DESPITE","___ ill, she went to work.","Despite being","despite + -ing.","10-4"],
+  ["t","I wrote it down because I didn't want to forget it.","SO","I wrote it down ___ forget it.","so as not to|so that I wouldn't|so that I would not","Negative purpose.","10-3"],
+  ["t","Everyone came to the party except Bobur.","APART","Everyone came to the party ___ .","apart from Bobur","apart from = except.","10-6"]
+ ]
+]}
+);
+
+// Question bank, tests 11-15 (original). Tests 13-15 mix every unit.
+TESTS.push(
+{id:11,title:"Pronouns, possessives and quantifiers",units:[11],parts:[
+ [
+  ["c","___ of the twins has a completely different personality.","Each|Every|Both|All",0,"each + of + plural, singular verb; every can't take of.","11-4"],
+  ["c","There's ___ hope of finding survivors now, I'm afraid.","little|a little|few|a few",0,"little = almost none (negative), uncountable.","11-5"],
+  ["c","I've got two brothers, but ___ of them lives nearby.","neither|either|none|both",0,"Two people, negative meaning → neither.","11-5"],
+  ["c","She cut ___ badly while she was chopping onions.","herself|her|hers|her own",0,"Subject and object are the same → reflexive.","11-2"],
+  ["c","We visit our grandparents every ___ weekend — about twice a month.","other|another|second of|others",0,"every other = every second one.","11-6"],
+  ["c","That isn't my umbrella — it must be someone ___.","else's|elses|else|else of",0,"Possessive of someone else → else's.","11-4"],
+  ["c","___ is no point in waiting any longer.","There|It|This|That",0,"There is no point (in) + -ing.","11-0"],
+  ["c","He spent ___ evening playing video games.","the whole|whole the|all the whole|the all",0,"the whole + singular noun.","11-5"]
+ ],_tag([
+  ["f","Everybody have to sign the register before entering.","have","has","everybody takes a singular verb."],
+  ["f","The company changed it's logo last year.","it's","its","its = possessive."],
+  ["f","I don't feel myself very well today.","myself","—","feel isn't reflexive: I don't feel very well."],
+  ["f","She is a close friend of me.","me","mine","Double possessive: a friend of mine."],
+  ["f","There are less students in the class this year.","less","fewer","fewer + plural countable nouns."],
+  ["f","He hit me in my face during the argument.","my","the","verb + person + in/on + the + body part."],
+  ["f","Would you like other cup of tea?","other","another","One more → another."],
+  ["f","I haven't got some money left until payday.","some","any","Negatives → any."]
+ ],["11-4","11-1","11-2","11-1","11-5","11-1","11-6","11-4"]),[
+  ["t","My mother can't drive and my father can't either.","NEITHER","___ can drive.","Neither of my parents|Neither my mother nor my father","neither of / neither … nor.","11-5"],
+  ["t","I did it without any help.","MYSELF","I did it ___ .","by myself|all by myself","by + reflexive = alone.","11-2"],
+  ["t","There aren't many tickets left.","FEW","There are ___ left.","only a few tickets|few tickets|very few tickets","few + plural.","11-5"],
+  ["t","This car belongs to my uncle.","UNCLE'S","This car ___ .","is my uncle's","Possessive 's.","11-1"],
+  ["t","Ali helps Vali, and Vali helps Ali.","OTHER","Ali and Vali help ___ .","each other","Two-way action → each other.","11-2"],
+  ["t","I live alone.","OWN","I live ___ .","on my own","on my own = alone.","11-1"],
+  ["t","Every student passed the exam.","ALL","___ passed the exam.","All the students|All of the students|All students","all + plural.","11-5"],
+  ["c","'Hello, ___ is Jasur speaking. Could I speak to Mr Karimov, please?'","this|that|it|here",0,"On the phone, introduce yourself with this.","11-3"]
+ ]
+]},
+{id:12,title:"Questions, tags and words often confused",units:[12],parts:[
+ [
+  ["c","Who ___ the window? I want an honest answer.","broke|did break|was broken|breaks",0,"Subject question → no did.","12-1"],
+  ["c","Could you tell me ___?","when the next train leaves|when does the next train leave|when leaves the next train|when the next train does leave",0,"Indirect question → statement order.","12-2"],
+  ["c","I'm on the guest list, ___?","aren't I|amn't I|am I not|isn't it",0,"I am → aren't I.","12-4"],
+  ["c","Nobody phoned while I was out, ___?","did they|didn't they|did he|didn't anyone",0,"nobody → positive tag with they.","12-4"],
+  ["c","'Do you think it'll snow tomorrow?' 'I ___.'","hope not|don't hope so|hope no|not hope",0,"I hope not.","12-3"],
+  ["c","'I've never been to Khiva.' '___.'","Neither have I|Neither I have|So have I|Neither did I",0,"Neither + same auxiliary (have) + subject.","12-3"],
+  ["c","The new law will ___ thousands of small businesses.","affect|effect|afect|infect",0,"affect = verb.","12-5"],
+  ["c","We got to the cinema just ___ to buy popcorn before the film started.","in time|on time|at time|by time",0,"in time = early enough.","12-5"]
+ ],_tag([
+  ["f","Can you tell me where is the nearest pharmacy?","is the nearest pharmacy","the nearest pharmacy is","Indirect question → statement order."],
+  ["f","Let's take a break, will we?","will","shall","Let's … shall we?"],
+  ["f","Who did tell you about the surprise party?","did tell","told","Subject question → no did."],
+  ["f","She did a lot of mistakes in her essay.","did","made","make a mistake."],
+  ["f","Besides the window sat an old cat, asleep in the sun.","Besides","Beside","beside = next to."],
+  ["f","\"I don't like horror films.\" \"So do I.\"","So do I","Neither do I","Agreeing with a negative → Neither do I."],
+  ["f","What does your new boss like? Is she friendly?","does","is","Character → What is … like?"],
+  ["f","Please bring this parcel to the post office on your way to work.","bring","take","Away from the speaker → take."]
+ ],["12-2","12-4","12-1","12-5","12-5","12-3","12-1","12-5"]),[
+  ["t","Where does Nilufar live?","KNOW","Do you ___ lives?","know where Nilufar","Indirect question.","12-2"],
+  ["t","What is the price of this jacket?","COST","How ___ ?","much does this jacket cost","How much + does + cost.","12-1"],
+  ["t","What is your sister like physically?","LOOK","What ___ like?","does your sister look","Appearance → What does … look like?","12-1"],
+  ["t","Is this seat free?","WHETHER","Could you tell me ___ free?","whether this seat is","whether + statement order.","12-2"],
+  ["t","Who owns this phone?","WHOSE","___ is this?","Whose phone","whose = possession.","12-1"],
+  ["t","We finally agreed after hours of discussion.","END","In ___ after hours of discussion.","the end we agreed|the end, we agreed","in the end = finally.","12-5"],
+  ["c","'You haven't seen my keys, have you?' 'No, I ___ — sorry.'","haven't|didn't|don't|have",0,"The short answer repeats the auxiliary from the question (have).","12-0"],
+  ["t","In my opinion, it won't rain.","DON'T","I ___ rain.","don't think it will|do not think it will","Negate think, not the second verb.","12-3"]
+ ]
+]},
+{id:13,title:"Final exam A",units:[1,2,3,4,5,6,7,8,9,10,11,12],parts:[
+ [
+  ["c","By the end of next month, I ___ for this company for ten years.","'ll have been working|'ll be working|'ve been working|'m working",0,"Duration up to a future point.","1-9"],
+  ["c","Would you mind ___ the music down a little?","turning|to turn|turn|to turning",0,"mind + -ing.","2-3"],
+  ["c","This is ___ difficult exam I've ever taken.","by far the most|by far most|much the more|far more",0,"by far + the + superlative.","3-3"],
+  ["c","___ information we were given turned out to be false.","The|An|A piece|Some of",0,"Specific information → the.","4-5"],
+  ["c","Somebody ___ left the gate open — the dog has escaped!","must have|can't have|needn't have|mustn't have",0,"A confident deduction about the past.","5-3"],
+  ["c","The results ___ until next week.","won't be announced|won't announce|aren't announcing|won't have announced",0,"Future passive.","6-0"],
+  ["c","Our coach always tells us that practice ___ perfect.","makes|made|had made|would make",0,"Present reporting verb and a general truth → no backshift.","7-2"],
+  ["c","Seldom ___ such a beautiful performance.","have I seen|I have seen|I saw|did I saw",0,"Seldom + inversion.","8-1"]
+ ],_tag([
+  ["f","If he would have asked me, I would have helped him.","would have asked","had asked","Type 3: if + past perfect."],
+  ["f","The reason because I left early was that I felt ill.","because","why","the reason why."],
+  ["f","I'd like few information about the course.","few","some|a little","information is uncountable."],
+  ["f","You're coming to the party, aren't you not?","aren't you not","aren't you","Only one negative in the tag."],
+  ["f","I am working here since last summer.","am working","have been working","since → present perfect (continuous)."],
+  ["f","She stopped to smoke ten years ago and feels much healthier.","to smoke","smoking","Quit a habit → stop + -ing."],
+  ["f","He gave me a very useful advice.","a","some","advice is uncountable."],
+  ["f","My car is servicing at the garage this week.","servicing","being serviced","The car doesn't do it → passive."]
+ ],["9-0","10-2","11-5","12-4","1-3","2-6","4-1","6-0"]),[
+  ["t","I've never met such a generous person.","MOST","He's the ___ met.","most generous person I've ever|most generous person I have ever","Superlative + ever.","3-2"],
+  ["t","It's possible that she forgot about the meeting.","MAY","She ___ about the meeting.","may have forgotten|might have forgotten","Possibility in the past.","5-3"],
+  ["t","'I'll pay you back next week,' he told me.","PROMISED","He ___ back the following week.","promised to pay me","promise + to.","7-7"],
+  ["t","I didn't know the truth until much later.","ONLY","___ later did I know the truth.","Only much","Only + time + inversion.","8-1"],
+  ["t","I'm sorry I don't have a car.","WISH","I ___ a car.","wish I had","wish + past simple.","9-3"],
+  ["t","He's very rich, but he isn't happy.","ALTHOUGH","___ rich, he isn't happy.","Although he is very|Although he's very","although + clause.","10-4"],
+  ["t","I didn't have anyone to help me.","MYSELF","I had to do it ___ .","by myself|all by myself","by + reflexive.","11-2"],
+  ["t","How much does this bag cost?","PRICE","What ___ this bag?","is the price of|'s the price of","What is the price of …?","12-1"]
+ ]
+]},
+{id:14,title:"Final exam B",units:[1,2,3,4,5,6,7,8,9,10,11,12],parts:[
+ [
+  ["c","If it ___ for the traffic, we'd have been on time.","hadn't been|wasn't|weren't|hasn't been",0,"If it hadn't been for = but for.","9-1"],
+  ["c","The village ___ I grew up has changed beyond recognition.","where|which|that|when",0,"Place → where.","10-5"],
+  ["c","There were ___ people at the concert that we couldn't see the stage.","so many|such many|so much|such a lot",0,"so many + plural noun.","10-1"],
+  ["c","Do you know ___?","what time it is|what time is it|what is the time it|it is what time",0,"Indirect question → statement order.","12-2"],
+  ["c","It was the most exciting match I ___.","had ever seen|ever saw|have ever seen|was ever seeing",0,"Past context (It was) → past perfect.","1-6"],
+  ["c","He's thought ___ the richest man in the country.","to be|being|to being|be",0,"Personal passive + to-infinitive.","2-0"],
+  ["c","She's ___ her sister.","twice as clever as|as twice clever as|twice cleverer than|clever twice as",0,"twice as … as.","3-4"],
+  ["c","Is ___ honesty always the best policy?","—|the|an|a",0,"Abstract noun used generally → no article.","4-5"]
+ ],_tag([
+  ["f","You mustn't to park on the pavement.","to park","park","Modals take the bare infinitive."],
+  ["f","English is spoke in many countries around the world.","spoke","spoken","Passive needs the past participle."],
+  ["f","He told me that he will phone me the next day.","will","would","Backshift: will → would."],
+  ["f","Only then I understood what she meant.","I understood","did I understand","Only then + inversion."],
+  ["f","I wish I didn't eat so much at dinner last night.","didn't eat","hadn't eaten","Past regret → past perfect."],
+  ["f","In spite the bad weather, the plane took off on time.","In spite","In spite of|Despite","in spite of + noun."],
+  ["f","Each of the students have a locker.","have","has","each takes a singular verb."],
+  ["f","She asked me what was my name.","was my name","my name was","Reported/indirect question → statement order."]
+ ],["5-0","6-0","7-1","8-1","9-3","10-4","11-4","7-5"]),[
+  ["t","This is my first visit to Uzbekistan.","FIRST","This is the ___ to Uzbekistan.","first time I have been|first time I've been|first time I have visited|first time I've visited","the first time + present perfect.","1-2"],
+  ["t","It was difficult for us to find the hotel.","DIFFICULTY","We ___ the hotel.","had difficulty finding|had difficulty in finding","have difficulty (in) + -ing.","2-3"],
+  ["t","My car is older than yours.","OLD","Your car isn't ___ mine.","as old as","not as … as.","3-4"],
+  ["w","We were amazed by the ___ of the mountains.","BEAUTIFUL","beauty","Noun from an adjective.","4-6"],
+  ["t","I'm sure she's at home — her car's outside.","MUST","She ___ — her car's outside.","must be at home|must be home","Positive deduction → must.","5-3"],
+  ["t","Someone is going to repair my laptop tomorrow.","HAVING","I'm ___ tomorrow.","having my laptop repaired","have something done.","6-4"],
+  ["t","'Where is the station?' the tourist asked us.","WHERE","The tourist asked us ___ .","where the station was","Reported question.","7-5"],
+  ["t","The children only went to bed after the film ended.","UNTIL","Not ___ the children go to bed.","until the film ended did|until the film had ended did","Not until + inversion.","8-1"]
+ ]
+]},
+{id:15,title:"Final exam C",units:[1,2,3,4,5,6,7,8,9,10,11,12],parts:[
+ [
+  ["c","___ I known how expensive it was, I would never have bought it.","Had|If|Should|Were",0,"Inverted Type 3: Had + subject + p.p.","8-1"],
+  ["c","I ___ about changing jobs, but I haven't made up my mind yet.","'ve been thinking|'ve thought|think|thought",0,"An ongoing activity up to now.","1-3"],
+  ["c","I'll never get used to ___ up at five o'clock.","getting|get|got|have got",0,"get used to + -ing.","1-8"],
+  ["c","You ___ have told me it was a formal party — I'm the only one in jeans!","might|must|can|would",0,"might have = mild criticism (you should have).","5-5"],
+  ["c","___ having little money, they were very generous.","Despite|Although|However|Even though",0,"despite + -ing.","10-4"],
+  ["c","Hardly ___ students passed the exam — it was extremely difficult.","any|some|no|few",0,"hardly any = almost none.","11-4"],
+  ["c","The longer you wait, ___ it will be.","the harder|harder|the hardest|more hard",0,"the + comparative, the + comparative.","3-4"],
+  ["c","Hardly anyone came to the meeting, ___?","did they|didn't they|did anyone|didn't he",0,"hardly is negative → positive tag with they.","12-4"]
+ ],_tag([
+  ["f","I remember to have seen him at the station yesterday.","to have seen","seeing","Recalling the past → remember + -ing."],
+  ["f","She works as an university lecturer.","an","a","university starts with a /j/ sound → a."],
+  ["f","The parcel has delivered to the wrong address.","has delivered","has been delivered","The parcel receives the action → passive."],
+  ["f","She suggested me to read the book before seeing the film.","me to read","that I read|reading","suggest + -ing or that-clause."],
+  ["f","Not until the end of the film I understood the title.","I understood","did I understand","Not until + inversion."],
+  ["f","If I were you, I would have apologised to her now.","would have apologised","would apologise","Present advice → Type 2."],
+  ["f","The man who's car was stolen called the police.","who's","whose","Possession → whose."],
+  ["f","Today is more hot than yesterday.","more hot","hotter","One-syllable adjective → -er."]
+ ],["2-6","4-4","6-0","7-6","8-1","9-0","10-5","3-2"]),[
+  ["t","She left before I arrived.","ALREADY","When I arrived, she ___ .","had already left","Past perfect for the earlier action.","1-6"],
+  ["t","It's a waste of time trying to fix this old printer.","POINT","There's ___ to fix this old printer.","no point trying|no point in trying","There's no point (in) + -ing.","2-3"],
+  ["t","I'm sure they haven't received my letter yet.","CAN'T","They ___ my letter yet.","can't have received|cannot have received","Negative deduction about the past.","5-3"],
+  ["t","People believe that the ancient city was destroyed by an earthquake.","BELIEVED","The ancient city ___ by an earthquake.","is believed to have been destroyed","Personal passive, perfect passive infinitive.","6-3"],
+  ["t","I didn't know your number, so I didn't call you.","WOULD","If I had known your number, I ___ you.","would have called","Type 3.","9-0"],
+  ["t","There isn't much time left.","LITTLE","There is ___ left.","little time|very little time|only a little time","little + uncountable.","11-5"],
+  ["t","Who does this laptop belong to?","WHOSE","___ is this?","Whose laptop","whose = possession.","12-1"],
+  ["w","The ___ of the new bridge took three years.","CONSTRUCT","construction","Noun from a verb: -ion.","4-6"]
+ ]
+]}
+);
+
 </script>
 <script>
 {
@@ -3041,10 +3553,10 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY='gw4-route-v1';
-let S={known:{},best:{},last:1,verbs:0,hist:{},qmiss:{},vmiss:{},days:{},log:[],srs:{},notes:{},hl:{},goal:20,fs:1,xbest:{},xmiss:{}};
+let S={known:{},best:{},last:1,verbs:0,hist:{},qmiss:{},vmiss:{},days:{},log:[],srs:{},notes:{},hl:{},goal:20,fs:1,xbest:{},xmiss:{},tbest:{},tlog:{},dc:{},mood:{},badges:{},bankOpt:{timer:0,conf:1}};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S={...S,...r}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-['hist','qmiss','vmiss','days','srs','notes','hl','xbest','xmiss'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});if(!S.goal)S.goal=20;if(!S.fs)S.fs=1;if(!Array.isArray(S.log))S.log=[];
+['hist','qmiss','vmiss','days','srs','notes','hl','xbest','xmiss','tbest','tlog','dc','mood','badges'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});if(!S.goal)S.goal=20;if(!S.fs)S.fs=1;if(!Array.isArray(S.log))S.log=[];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function logEv(type,id,ok,txt){S.days[today()]=(S.days[today()]||0)+1;S.log.unshift({t:Date.now(),type,id,ok:ok?1:0,txt});if(S.log.length>300)S.log.length=300}
 // one review of a flashcard: seen, right, wrong, forgotten (was learned, now wrong)
@@ -3345,7 +3857,7 @@ function renderHistory(){
  else if(hTab==='verbs')body=vm.length?`<p><a class="btn pri" href="#toolkit-verbs" id="gov">Drill missed verbs</a></p>`+vm.map(([v,n])=>{const r=IRREG.find(x=>x[0]===v)||[v,'',''];return `<div class="hrow" style="--c:#d5392a"><span class="dot"></span><div><b>${esc(r.join(' – '))}</b></div><span class="hn"><em class="bad">${n}✗</em></span></div>`}).join(''):empty('No missed verbs yet. Try the typing drill in the Toolkit.');
  else if(hTab==='ex'){const rows=Object.entries(S.xmiss).flatMap(([k,o])=>Object.entries(o).map(([i,n])=>({k,i:+i,n,x:((window.EX||{})[k]||[])[+i]}))).filter(r=>r.x).sort((a,b)=>b.n-a.n);
   body=rows.length?rows.map(r=>{const t=topicName(r.k);return `<div class="hrow" style="--c:${t.u.c}"><span class="dot"></span><div><b>${esc(r.x[0]==='t'?r.x[3]:r.x[1])}</b><small>Unit ${t.u.id} · ${esc(t.h)} · <a href="#topic-${r.k}" data-px="1">practise again</a></small></div><span class="hn"><em class="bad">${r.n}✗</em></span></div>`}).join(''):empty('No exercise mistakes recorded yet. Try the Practice tab on any topic.')}
- else if(hTab==='log')body=S.log.length?S.log.slice(0,60).map(l=>`<div class="hrow" style="--c:${l.ok?'var(--ok)':'var(--bad)'}"><span class="dot"></span><div><b>${esc(l.txt||l.id)}</b><small>${{card:'Flashcard',quiz:'Quiz',verb:'Verb drill',ex:'Exercise'}[l.type]||l.type} · ${l.ok?'right':'wrong'}</small></div><span class="hn"><small>${ago(l.t)}</small></span></div>`).join(''):empty('Your activity will appear here.');
+ else if(hTab==='log')body=S.log.length?S.log.slice(0,60).map(l=>`<div class="hrow" style="--c:${l.ok?'var(--ok)':'var(--bad)'}"><span class="dot"></span><div><b>${esc(l.txt||l.id)}</b><small>${{card:'Flashcard',quiz:'Quiz',verb:'Verb drill',ex:'Exercise',test:'Test',daily:'Daily challenge'}[l.type]||l.type} · ${l.ok?'right':'wrong'}</small></div><span class="hn"><small>${ago(l.t)}</small></span></div>`).join(''):empty('Your activity will appear here.');
  else body=`<p>Your history lives in this browser only. Copy it to keep a backup or move it to another device, then paste it back here.</p>
   <div class="fcnav" style="justify-content:flex-start"><button class="btn pri" id="hcopy">Copy my data</button><button class="btn" id="himp">Restore from pasted data</button><button class="btn bad" id="hreset">Reset all progress</button></div>
   <textarea id="hta" class="vin" rows="6" style="min-height:140px;padding:10px;font:13px/1.4 ui-monospace,monospace" aria-label="Backup data" placeholder="Paste a backup here, then press Restore"></textarea><p id="hmsg" role="status" class="muted"></p>`;
@@ -3419,8 +3931,131 @@ function Practice(host,key){
 }
 const exCount=k=>((window.EX||{})[k]||[]).length;
 
+/* ---------- question bank: 15 hard tests, 3 parts each (src/tests*.js) ---------- */
+const PARTS=['Part A · Choose the correct answer','Part B · Find the error','Part C · Rewrite the sentence'];
+const tItemOk=(x,v)=>{if(v==null||v==='')return false;const t=x[0];if(t==='c')return v===x[3];if(t==='f'){const sp=spanOf(x);return!!sp&&v>=sp[0]&&v<sp[1]}if(t==='t')return accepts(v,x[4]);if(t==='w')return accepts(v,x[3]);return false};
+const tAnswer=x=>({c:()=>x[2].split('|')[x[3]],f:()=>x[3]==='—'?`remove “${x[2]}”`:`“${x[2]}” → ${x[3].split('|')[0]}`,t:()=>x[4].split('|')[0],w:()=>x[3].split('|')[0]})[x[0]]();
+const tWhy=x=>x[x.length-2],tTopic=x=>x[x.length-1];
+const testColor=T=>T.units.length>1?'#5a4fcf':UNITS[T.units[0]-1].c;
+function renderBank(){
+ const o=S.bankOpt||{};const done=TESTS.filter(T=>S.tbest[T.id]!=null).length;
+ $('#bkbody').innerHTML=`<div class="bkopts"><p>${done} of ${TESTS.length} tests taken. Each test has 24 hard questions in three parts and takes about 25 minutes.</p>
+  <div class="row"><button class="btn" data-o="timer" aria-pressed="${!!o.timer}">${o.timer?'Exam timer: 25 min':'Exam timer: off'}</button><button class="btn" data-o="conf" aria-pressed="${!!o.conf}">${o.conf?'Ask how sure I am: on':'Ask how sure I am: off'}</button></div></div>
+  <div class="bkgrid">${TESTS.map(T=>{const b=S.tbest[T.id],n=(S.tlog[T.id]||[]).length;return `<a class="bkcard" href="#test-${T.id}" style="--c:${testColor(T)}"><span class="bkn">${T.id}</span><span><b>${esc(T.title)}</b><small>${T.units.length>1?'All units · mixed':'Unit '+T.units[0]} · 3 parts · 24 questions</small><small>${b!=null?`Best ${b}% · ${n} attempt${n>1?'s':''}`:'Not taken yet'}</small></span>${b!=null?`<span class="meter" aria-hidden="true"><b style="width:${b}%"></b></span>`:''}</a>`}).join('')}</div>`;
+ $$('#bkbody [data-o]').forEach(x=>x.onclick=()=>{S.bankOpt=S.bankOpt||{};S.bankOpt[x.dataset.o]=S.bankOpt[x.dataset.o]?0:1;save();renderBank()});
+}
+let TR=null;
+function renderTest(id){
+ const T=TESTS.find(t=>t.id===id);if(!T){location.hash='bank';return}
+ const host=$('#trbody');$('#v-test').style.setProperty('--u',testColor(T));
+ if(!TR||TR.id!==id||TR.done&&TR.restart){const o=S.bankOpt||{};TR={id,part:0,ans:T.parts.map(p=>p.map(()=>null)),conf:T.parts.map(p=>p.map(()=>null)),start:Date.now(),limit:o.timer?25*60:0,useConf:!!o.conf,done:false}}
+ $('#trhead').innerHTML=`<div class="wrap"><div><p style="margin:0 0 6px;opacity:.9"><a href="#bank" style="color:#fff">Question bank</a> · Test ${T.id}</p><h1>${esc(T.title)}</h1><p>${T.units.length>1?'Mixed: every unit':'Unit '+T.units[0]+': '+esc(UNITS[T.units[0]-1].title)} · 24 questions</p></div></div>`;
+ addPat($('#trhead'),id*17,.24);
+ if(TR.done){showResults(T);return}
+ const P=T.parts[TR.part],answered=TR.ans.flat().filter(v=>v!=null&&v!=='').length;
+ host.innerHTML=`<div class="trbar"><div class="seg" role="tablist" aria-label="Parts">${T.parts.map((_,i)=>`<button role="tab" aria-selected="${i===TR.part}" data-p="${i}">${'ABC'[i]}<span class="cnt">${TR.ans[i].filter(v=>v!=null&&v!=='').length}/8</span></button>`).join('')}</div><span class="trtime" id="trtime" aria-live="off"></span><span class="muted">${answered}/24 answered</span></div>
+  <h2 class="sec" style="font-size:22px;margin:18px 0 4px">${PARTS[TR.part]}</h2>
+  <ol class="wsl" start="${TR.part*8+1}" style="counter-reset:q ${TR.part*8}">${P.map((x,i)=>tItem(x,i)).join('')}</ol>
+  <div class="wsbar">${TR.part>0?'<button class="btn" id="trprev">← Previous part</button>':''}${TR.part<2?'<button class="btn pri" id="trnext">Next part →</button>':''}<button class="btn ${TR.part===2?'pri':''}" id="trfin">Finish test</button><span id="trmsg" role="status" class="muted"></span></div>`;
+ bindTest(T);tick();
+}
+function tItem(x,i){const v=TR.ans[TR.part][i],t=x[0];let body='';
+ const inp=w=>`<input class="wsin ${w?'wide':''}" data-i="${i}" aria-label="Answer" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v||'')}">`;
+ if(t==='c')body=`<p class="wsq">${blankHTML(x[1],'<span class="gap">'+(v!=null?esc(x[2].split('|')[v]):'_____')+'</span>')}</p><div class="wso" role="radiogroup">${x[2].split('|').map((o,j)=>`<button class="wsopt" role="radio" aria-checked="${v===j}" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`;
+ else if(t==='f')body=`<p class="wsq wstok">${x[1].split(' ').map((w,j)=>`<button class="tok" data-i="${i}" data-j="${j}" aria-pressed="${v===j}">${esc(w)}</button>`).join(' ')}</p>`;
+ else if(t==='t')body=`<p class="wsq">${esc(x[1])}</p><p class="wsq"><span class="kw">${esc(x[2])}</span> ${blankHTML(x[3],inp(1))}</p>`;
+ else body=`<p class="wsq">${blankHTML(x[1],inp(0))} <span class="kw">${esc(x[2])}</span></p>`;
+ const c=TR.conf[TR.part][i];
+ return `<li class="wsi">${body}${TR.useConf?`<div class="conf" role="group" aria-label="How sure are you?"><span>How sure?</span><button data-ci="${i}" data-cv="1" aria-pressed="${c===1}">Sure</button><button data-ci="${i}" data-cv="0" aria-pressed="${c===0}">Not sure</button></div>`:''}</li>`}
+function bindTest(T){const host=$('#trbody'),p=TR.part;
+ host.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{TR.part=+b.dataset.p;renderTest(T.id);window.scrollTo({top:0})});
+ host.querySelectorAll('.wsopt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j;TR.ans[p][i]=j;const li=b.closest('.wsi');li.querySelector('.gap').textContent=T.parts[p][i][2].split('|')[j];li.querySelectorAll('.wsopt').forEach(o=>o.setAttribute('aria-checked',o===b));upd()});
+ host.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{TR.ans[p][+b.dataset.i]=+b.dataset.j;b.parentElement.querySelectorAll('.tok').forEach(o=>o.setAttribute('aria-pressed',o===b));upd()});
+ host.querySelectorAll('.wsin').forEach(inp=>{inp.oninput=()=>{TR.ans[p][+inp.dataset.i]=inp.value;inp.style.width=Math.max(inp.classList.contains('wide')?14:7,inp.value.length+2)+'ch';upd()};inp.style.width=Math.max(inp.classList.contains('wide')?14:7,inp.value.length+2)+'ch'});
+ host.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{TR.conf[p][+b.dataset.ci]=+b.dataset.cv;b.parentElement.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+ const go=n=>{TR.part=n;renderTest(T.id);window.scrollTo({top:0})};
+ const pv=$('#trprev');if(pv)pv.onclick=()=>go(p-1);const nx=$('#trnext');if(nx)nx.onclick=()=>go(p+1);
+ let armed=false;$('#trfin').onclick=()=>{const left=24-TR.ans.flat().filter(v=>v!=null&&v!=='').length;if(left&&!armed){armed=true;$('#trmsg').textContent=`${left} question${left>1?'s are':' is'} unanswered. Press Finish again to submit anyway.`;return}finishTest(T)};
+ function upd(){const n=TR.ans[p].filter(v=>v!=null&&v!=='').length;const c=host.querySelector(`[data-p="${p}"] .cnt`);if(c)c.textContent=n+'/8'}
+}
+function tick(){clearInterval(TR&&TR.iv);if(!TR||TR.done)return;const draw=()=>{const el=$('#trtime');if(!el||!TR||TR.done){clearInterval(TR&&TR.iv);return}const s=Math.round((Date.now()-TR.start)/1000);
+ if(TR.limit){const left=Math.max(0,TR.limit-s);el.textContent='⏱ '+fmt(left)+' left';el.classList.toggle('low',left<120);if(!left){const T=TESTS.find(t=>t.id===TR.id);toast('Time is up — here are your results');finishTest(T)}}else el.textContent='⏱ '+fmt(s)};draw();TR.iv=setInterval(draw,1000)}
+function finishTest(T){clearInterval(TR.iv);TR.done=true;TR.dur=Math.round((Date.now()-TR.start)/1000);
+ let ok=0;T.parts.forEach((P,pi)=>P.forEach((x,i)=>{const r=tItemOk(x,TR.ans[pi][i]);if(r)ok++;logEv('test',`t${T.id}.${'ABC'[pi]}${i+1}`,r,x[0]==='t'?x[3]:x[1])}));
+ const pct=Math.round(ok/24*100);TR.score=[ok,pct];S.tbest[T.id]=Math.max(pct,S.tbest[T.id]||0);(S.tlog[T.id]=S.tlog[T.id]||[]).push({t:Date.now(),pct,dur:TR.dur});save();checkBadges();renderTest(T.id);window.scrollTo({top:0})}
+function showResults(T){const host=$('#trbody'),[ok,pct]=TR.score;
+ const rows=T.parts.flatMap((P,pi)=>P.map((x,i)=>({x,pi,i,v:TR.ans[pi][i],c:TR.conf[pi][i],r:tItemOk(x,TR.ans[pi][i])})));
+ const per=[0,1,2].map(pi=>rows.filter(r=>r.pi===pi&&r.r).length);
+ const blind=rows.filter(r=>r.c===1&&!r.r),hidden=rows.filter(r=>r.c===0&&r.r);
+ const tw={};rows.filter(r=>!r.r).forEach(r=>{const k=tTopic(r.x);tw[k]=(tw[k]||0)+1});
+ const band=pct>=90?['Outstanding','You handled C1-level traps with ease.']:pct>=75?['Strong','A few traps caught you. Check them below.']:pct>=60?['Getting there','The topics below are where the points are.']:['Keep building','Hard tests are meant to stretch you. Review the topics below, then try again.'];
+ host.innerHTML=`<div class="trres"><div class="trscore"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--u)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${2*Math.PI*50*pct/100} 999" transform="rotate(-90 60 60)"/></svg><div><h2>${ok} / 24 · ${pct}%</h2><p><b>${band[0]}.</b> ${band[1]}</p><p class="muted">Time ${fmt(TR.dur)} · Part A ${per[0]}/8 · Part B ${per[1]}/8 · Part C ${per[2]}/8 · Best ${S.tbest[T.id]}%</p></div></div>
+  ${TR.useConf&&(blind.length||hidden.length)?`<div class="calib"><div><b>${blind.length}</b> sure but wrong<small>Your blind spots — review these first. Mistakes you feel sure about are the ones that stick.</small></div><div><b>${hidden.length}</b> not sure but right<small>You know more than you think. Trust these.</small></div></div>`:''}
+  ${Object.keys(tw).length?`<h3>Topics to review</h3><div class="tchips">${Object.entries(tw).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{const t=topicName(k);return t?`<a class="tchip" href="#topic-${k}" style="--c:${t.u.c}"><b>${esc(t.h)}</b><small>Unit ${t.u.id} · ${n} wrong</small></a>`:''}).join('')}</div>`:'<p><b>Perfect score.</b> Nothing to review.</p>'}
+  <div class="row" style="margin:20px 0"><button class="btn pri" id="trrev">Review all answers</button>${ok<24?'<button class="btn" id="trretry">Retry only the ones I missed</button>':''}<button class="btn" id="trnew">Retake the test</button><a class="btn" href="#bank">All tests</a></div><div id="trreview"></div></div>`;
+ $('#trrev').onclick=()=>{$('#trreview').innerHTML=[0,1,2].map(pi=>`<h3>${PARTS[pi]}</h3><ol class="wsl" style="counter-reset:q ${pi*8}">${rows.filter(r=>r.pi===pi).map(r=>{const x=r.x;const yours=r.v==null||r.v===''?'(no answer)':x[0]==='c'?x[2].split('|')[r.v]:x[0]==='f'?`“${x[1].split(' ')[r.v]}”`:r.v;
+   return `<li class="wsi ${r.r?'ok':'no'}${r.c===1&&!r.r?' blind':''}"><p class="wsq">${esc(x[0]==='t'?x[1]+' → '+x[3]:x[1])}${x[0]==='t'||x[0]==='w'?` <span class="kw">${esc(x[2])}</span>`:''}</p><div class="wsfb"><b>${r.r?'Correct.':'Your answer: '+esc(yours)+' · Answer: '+esc(tAnswer(x))+'.'}</b> ${esc(tWhy(x))}${r.c===1&&!r.r?' <em class="bs">You were sure about this one.</em>':''}</div></li>`}).join('')}</ol>`).join('');$('#trrev').hidden=true};
+ const rt=$('#trretry');if(rt)rt.onclick=()=>{const miss=rows.filter(r=>!r.r);const box=$('#trreview');box.innerHTML=`<h3>Retry: ${miss.length} question${miss.length>1?'s':''}</h3><div id="trmini"></div>`;miniRetry($('#trmini'),miss.map(r=>r.x));box.scrollIntoView({behavior:calm()?'auto':'smooth'})};
+ $('#trnew').onclick=()=>{TR.restart=true;renderTest(T.id);window.scrollTo({top:0})};
+}
+function miniRetry(host,items){let st=items.map(()=>null),chk=false;
+ const draw=()=>{host.innerHTML=`<ol class="wsl">${items.map((x,i)=>{const v=st[i];let body;
+   if(x[0]==='c')body=`<p class="wsq">${blankHTML(x[1],'<span class="gap">'+(v!=null?esc(x[2].split('|')[v]):'_____')+'</span>')}</p><div class="wso">${x[2].split('|').map((o,j)=>`<button class="wsopt" aria-checked="${v===j}" data-i="${i}" data-j="${j}" ${chk?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+   else if(x[0]==='f')body=`<p class="wsq wstok">${x[1].split(' ').map((w,j)=>`<button class="tok" data-i="${i}" data-j="${j}" aria-pressed="${v===j}" ${chk?'disabled':''}>${esc(w)}</button>`).join(' ')}</p>`;
+   else body=`<p class="wsq">${esc(x[0]==='t'?x[1]:'')}</p><p class="wsq"><span class="kw">${esc(x[2])}</span> ${blankHTML(x[0]==='t'?x[3]:x[1],`<input class="wsin ${x[0]==='t'?'wide':''}" data-i="${i}" value="${esc(v||'')}" ${chk?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer">`)}</p>`;
+   const r=chk&&tItemOk(x,v);return `<li class="wsi ${chk?(r?'ok':'no'):''}">${body}${chk?`<div class="wsfb"><b>${r?'Correct.':'Answer: '+esc(tAnswer(x))+'.'}</b> ${esc(tWhy(x))}</div>`:''}</li>`}).join('')}</ol><div class="wsbar"><button class="btn pri" id="mchk">${chk?'Done':'Check'}</button><span id="mres" role="status"></span></div>`;
+  host.querySelectorAll('.wsopt').forEach(b=>b.onclick=()=>{st[+b.dataset.i]=+b.dataset.j;draw()});
+  host.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{st[+b.dataset.i]=+b.dataset.j;draw()});
+  host.querySelectorAll('.wsin').forEach(inp=>{inp.oninput=()=>{st[+inp.dataset.i]=inp.value}});
+  host.querySelector('#mchk').onclick=()=>{if(chk){host.innerHTML='<p><b>Nice.</b> Retrying straight away is one of the best ways to make a correction stick.</p>';return}chk=true;draw();const n=items.filter((x,i)=>tItemOk(x,st[i])).length;host.querySelector('#mres').textContent=`${n} / ${items.length} now correct`}};
+ draw()}
+
+/* ---------- daily challenge (one hard question a day from the bank) ---------- */
+const POOL=()=>TESTS.flatMap(T=>T.parts.flat());
+function dailyQ(){const d=new Date();const day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);const P=POOL();return P[(day*7919)%P.length]}
+function dcStreak(){let n=0;const d=new Date();for(let g=0;g<400;g++){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.dc[k]&&S.dc[k].ok)n++;else if(g>0||S.dc[k])break;d.setDate(d.getDate()-1)}return n}
+function dailyCard(){const x=dailyQ(),rec=S.dc[today()];
+ return `<section class="tdcard dc"><h3>Daily challenge</h3><p class="muted" style="font-size:14px">One hard question a day · ${dcStreak()} day streak</p><div id="dcq"></div></section>`}
+function bindDaily(){const box=$('#dcq');if(!box)return;const x=dailyQ(),rec=S.dc[today()];let v=rec?rec.v:null;
+ const draw=()=>{const done=!!S.dc[today()];let body;
+  if(x[0]==='c')body=`<p class="wsq">${blankHTML(x[1],'<span class="gap">'+(v!=null?esc(x[2].split('|')[v]):'_____')+'</span>')}</p><div class="wso">${x[2].split('|').map((o,j)=>`<button class="wsopt ${done&&j===x[3]?'y':done&&j===v?'n':''}" aria-checked="${v===j}" data-j="${j}" ${done?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+  else if(x[0]==='f')body=`<p class="wsl-lab">Tap the word that is wrong.</p><p class="wsq wstok">${x[1].split(' ').map((w,j)=>`<button class="tok" data-j="${j}" aria-pressed="${v===j}" ${done?'disabled':''}>${esc(w)}</button>`).join(' ')}</p>`;
+  else body=`${x[0]==='t'?`<p class="wsq">${esc(x[1])}</p>`:''}<p class="wsq"><span class="kw">${esc(x[2])}</span> ${blankHTML(x[0]==='t'?x[3]:x[1],`<input class="wsin wide" value="${esc(v||'')}" ${done?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer">`)}</p>`;
+  box.innerHTML=body+(done?`<div class="wsfb"><b>${S.dc[today()].ok?'Correct! Come back tomorrow for a new one.':'Answer: '+esc(tAnswer(x))+'.'}</b> ${esc(tWhy(x))}</div>`:`<div class="row" style="margin-top:10px"><button class="btn pri" id="dcgo">Check</button></div>`);
+  box.querySelectorAll('.wsopt').forEach(b=>b.onclick=()=>{v=+b.dataset.j;draw()});box.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{v=+b.dataset.j;draw()});
+  const inp=box.querySelector('.wsin');if(inp)inp.oninput=()=>{v=inp.value};
+  const g=box.querySelector('#dcgo');if(g)g.onclick=()=>{if(v==null||v===''){toast('Choose or type an answer first');return}const ok=tItemOk(x,v);S.dc[today()]={ok:ok?1:0,v};logEv('daily','dc',ok,x[0]==='t'?x[3]:x[1]);save();checkBadges();draw()}};
+ draw()}
+
+/* ---------- energy check-in: suggests a session that fits how you feel ---------- */
+function moodCard(){const m=S.mood[today()];const nt=nextTopic(),due=dueCards().length,nextTest=TESTS.find(T=>(S.tbest[T.id]||0)<75)||TESTS[0];
+ const tip={low:due?`Keep it light: review your ${due} due card${due>1?'s':''} for ten minutes. Short sessions still count.`:'Keep it light: flip through ten flashcards from a topic you like. Short sessions still count.',
+  ok:nt?`A steady session: read “${esc(nt.u.sections[nt.i].h)}”, then do its practice set.`:'A steady session: do a practice set from any topic.',
+  high:`You're ready for a stretch: take Test ${nextTest.id} (${esc(nextTest.title)}). Feeling challenged is a sign you're learning.`};
+ const act={low:due?'<button class="btn pri" id="mdgo" data-go="due">Review due cards</button>':'<a class="btn pri" href="#topics">Pick a topic</a>',ok:nt?`<a class="btn pri" href="#topic-${nt.u.id}-${nt.i}">Start reading</a>`:'<a class="btn pri" href="#topics">Pick a topic</a>',high:`<a class="btn pri" href="#test-${nextTest.id}">Start Test ${nextTest.id}</a>`};
+ return `<section class="tdcard mood"><h3>How's your energy today?</h3><div class="seg" role="group" aria-label="Energy">${[['low','Low'],['ok','OK'],['high','Great']].map(([k,l])=>`<button data-md="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div>${m?`<p style="margin-top:12px">${tip[m]}</p><div class="row">${act[m]}</div>`:'<p class="muted" style="margin-top:10px;font-size:14px">Pick one and I\'ll suggest a session that fits.</p>'}</section>`}
+
+/* ---------- badges ---------- */
+const BADGES=[
+ ['first','First steps','Answer 10 questions',()=>Object.values(S.days).reduce((a,b)=>a+b,0),10],
+ ['cards','Card collector','Learn 100 cards',()=>Object.keys(S.known).length,100],
+ ['streak3','On a roll','Study 3 days in a row',()=>streakDays(),3],
+ ['streak7','Unstoppable','Study 7 days in a row',()=>streakDays(),7],
+ ['sharp','Sharp shooter','Score 100% on a practice set',()=>Object.values(S.xbest).filter(v=>v===100).length,1],
+ ['test1','Test taker','Finish any test',()=>Object.keys(S.tbest).length,1],
+ ['ace','High achiever','Score 90% or more on a test',()=>Object.values(S.tbest).filter(v=>v>=90).length,1],
+ ['tour','Grand tour','Finish all 15 tests',()=>Object.keys(S.tbest).length,15],
+ ['notes','Note taker','Save 5 notes or highlights',()=>Object.keys(S.notes).length+Object.values(S.hl).reduce((a,l)=>a+l.length,0),5],
+ ['daily','Daily devotee','Get 5 daily challenges right',()=>Object.values(S.dc).filter(d=>d.ok).length,5]
+];
+function streakDays(){let n=0;const d=new Date();for(let g=0;g<400;g++){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.days[k])n++;else if(g>0||k!==today())break;d.setDate(d.getDate()-1)}return n}
+function checkBadges(){let got=[];BADGES.forEach(([id,name,,f,goal])=>{if(!S.badges[id]&&f()>=goal){S.badges[id]=Date.now();got.push(name)}});if(got.length){save();toast('Badge earned: '+got.join(', '))}}
+function badgeRow(){return `<section class="tdcard badges"><h3>Badges <span class="cnt">${Object.keys(S.badges).length}/${BADGES.length}</span></h3><div class="bdg">${BADGES.map(([id,name,desc,f,goal])=>{const has=!!S.badges[id],p=Math.min(goal,f());return `<div class="bd ${has?'on':''}" title="${esc(desc)}"><span class="medal" aria-hidden="true">${name.split(' ').map(w=>w[0]).join('')}</span><b>${esc(name)}</b><small>${has?'Earned':esc(desc)+` · ${p}/${goal}`}</small></div>`}).join('')}</div></section>`}
+
+
 /* ---------- topics ---------- */
 const TOPICS=[];UNITS.forEach(u=>u.sections.forEach((s,i)=>TOPICS.push({u,i,h:s.h,words:((window.TOPIC_WORDS||{})[u.id+'|'+s.h]||'')+' '+s.h,href:`topic-${u.id}-${i}`})));
+TOPICS.push({u:null,h:'Question bank: 15 hard tests',words:'test tests exam exams question bank hard mock final',href:'bank'});
 (window.TOOL_TOPICS||[]).forEach(t=>TOPICS.push({u:null,h:t[0],words:t[1]+' '+t[0],href:t[2]}));
 function topicHits(q){const w=q.toLowerCase().split(/[\s/]+/).filter(Boolean);if(!w.length)return TOPICS;
  const tok=s=>s.toLowerCase().split(/[^a-z0-9'-]+/).filter(Boolean);
@@ -3456,10 +4091,11 @@ function renderTopic(uid,si){
 const topicName=k=>{const[u,s]=k.split('-').map(Number);const U=UNITS[u-1];return U&&U.sections[s]?{u:U,s,h:U.sections[s].h}:null};
 function hlOfTopic(uid,si){const p=`${uid}-${si}-`;return Object.entries(S.hl).filter(([k,v])=>k.startsWith(p)&&v.length).flatMap(([k,v])=>v.map((x,i)=>({k,i,...x})))}
 function notesPanel(uid,si){const box=$('#notes');if(!box)return;const key=uid+'-'+si,hs=hlOfTopic(uid,si);
- box.innerHTML=`<h3>My notes</h3><textarea id="nt" class="vin" rows="7" placeholder="Write anything: your own examples, things to ask your teacher, memory tricks…" aria-label="My notes for this topic">${esc(S.notes[key]||'')}</textarea><p class="nst muted" id="nst" role="status">${S.notes[key]?'Saved':'Notes save automatically'}</p>
+ box.innerHTML=`<h3>My notes</h3><textarea id="nt" class="vin" rows="7" placeholder="Write anything: your own examples, things to ask your teacher, memory tricks…" aria-label="My notes for this topic">${esc(S.notes[key]||'')}</textarea><button class="btn tb" id="teach">Explain it in your own words</button><p class="nst muted" id="nst" role="status">${S.notes[key]?'Saved':'Notes save automatically'}</p>
   <h3>Highlights <span class="cnt">${hs.length}</span></h3>${hs.length?hs.map(x=>`<div class="hli"><mark class="hl hl-${x.c}">${esc(x.t)}</mark><button class="x" data-k="${x.k}" data-i="${x.i}" aria-label="Remove highlight">×</button></div>`).join(''):'<p class="muted" style="font-size:14px">Select words in a rule to highlight them.</p>'}`;
  const ta=box.querySelector('#nt');let tm;ta.oninput=()=>{clearTimeout(tm);$('#nst').textContent='Saving…';tm=setTimeout(()=>{const v=ta.value.trim();if(v)S.notes[key]=ta.value;else delete S.notes[key];save();$('#nst').textContent=v?'Saved':'Notes save automatically'},400)};
  box.querySelectorAll('.x').forEach(b=>b.onclick=()=>{removeHL(b.dataset.k,+b.dataset.i)});
+ box.querySelector('#teach').onclick=()=>{const t='In my own words, the rule is: \nMy own example: \nA mistake I want to avoid: \n';ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,'\n\n'):'')+t;ta.focus();ta.setSelectionRange(ta.value.indexOf('rule is: ',ta.value.length-t.length)+9,ta.value.indexOf('rule is: ',ta.value.length-t.length)+9);ta.oninput()};
 }
 function removeHL(k,i){const l=S.hl[k];if(!l)return;l.splice(i,1);if(!l.length)delete S.hl[k];save();rerender()}
 function rerender(){const y=window.scrollY;route(true);window.scrollTo(0,y)}
@@ -3516,9 +4152,13 @@ function renderToday(){
   <section class="tdcard"><h3>Review</h3><p>${due.length?`<b>${due.length}</b> card${due.length>1?'s are':' is'} due. Reviewing at the right time is what makes things stick.`:'Nothing is due. Cards you learn come back here after 1, 2, 4, 8… days.'}</p>${due.length?`<button class="btn pri" id="tddue">Review ${due.length} due card${due.length>1?'s':''}</button>`:''}${tr?`<p style="margin-top:10px"><a href="#history">${tr} card${tr>1?'s':''} you often get wrong</a></p>`:''}</section>
   <section class="tdcard"><h3>Learn next</h3>${nt?`<p><a href="#topic-${nt.u.id}-${nt.i}"><b>${esc(nt.u.sections[nt.i].h)}</b></a><br><span class="muted">Unit ${nt.u.id} · ${nt.left} new cards</span></p><div class="row"><a class="btn pri" href="#topic-${nt.u.id}-${nt.i}">Read the rules</a><button class="btn" id="tdnew">Learn ${Math.min(10,nt.left)} new cards</button></div>`:'<p>You have seen every card. Keep reviewing what is due.</p>'}${nt?`<p style="margin-top:10px"><a href="#topic-${nt.u.id}-${nt.i}" id="tdprac">Practise this topic (${exCount(nt.u.id+'-'+nt.i)} questions)</a></p>`:''}<p style="margin-top:6px"><a href="#review">Mixed review across units</a></p></section>
   <section class="tdcard"><h3>Focus timer</h3><div class="timer"><span id="tmv" aria-live="off">${fmt(timer.left)}</span><small id="tmm">${timer.mode}</small></div><div class="row"><button class="btn pri" id="tmgo">${timer.run?'Pause':'Start'}</button><button class="btn" id="tmrs">Reset</button><div class="seg" role="group" aria-label="Timer length">${[[25,'25 min'],[15,'15 min'],[5,'Break']].map(([m,l])=>`<button data-tm="${m}" aria-pressed="${timer.len===m*60}">${l}</button>`).join('')}</div></div></section>
+  ${moodCard()}
+  ${dailyCard()}
+  ${badgeRow()}
   <details class="tdcard set"><summary>Settings</summary><p>Daily goal (answers)</p><div class="seg" role="group">${[10,20,40,60].map(g=>`<button data-goal="${g}" aria-pressed="${S.goal===g}">${g}</button>`).join('')}</div><p>Text size</p><div class="seg" role="group">${[[1,'Normal'],[1.12,'Large'],[1.25,'Larger']].map(([v,l])=>`<button data-fs="${v}" aria-pressed="${S.fs===v}">${l}</button>`).join('')}</div><p class="muted" style="font-size:14px">Backup and reset are in <a href="#history">History</a>.</p></details>
  </div>`;
  const tp=$('#tdprac');if(tp)tp.onclick=()=>{tpTab='practice'};
+ bindDaily();checkBadges();$$('#tdbody [data-md]').forEach(x=>x.onclick=()=>{S.mood[today()]=x.dataset.md;save();renderToday()});const mg=$('#mdgo');if(mg)mg.onclick=()=>{tdSession='due';renderToday()};
  const dd=$('#tddue');if(dd)dd.onclick=()=>{tdSession='due';renderToday()};
  const tn=$('#tdnew');if(tn)tn.onclick=()=>{const ids=deck(nt.u).filter(c=>c.s===nt.i&&!S.hist[c.id]).slice(0,10).map(c=>c.id);tdSession={ids,seen:new Set()};renderToday()};
  $$('#tdbody [data-goal]').forEach(x=>x.onclick=()=>{S.goal=+x.dataset.goal;save();renderToday()});
@@ -3556,7 +4196,7 @@ function renderSearch(q){
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>1){show('search');renderSearch(v)}else if(!v)route()},180)});
 
 /* ---------- routing ---------- */
-function show(v){hideBar&&hideBar();const grp={topic:'topics',unit:'home',review:'today',history:'today'}[v]||v;$$('.bnav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.n===grp));$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.n===v||(v==='unit'&&false)))}
+function show(v){hideBar&&hideBar();const grp={topic:'topics',unit:'topics',review:'today',history:'today',test:'bank',home:'today'}[v]||v;$$('.bnav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.n===grp));$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.n===v||(v==='unit'&&false)))}
 function route(keep){
  const h=location.hash.slice(1)||'home';let m;
  document.documentElement.style.removeProperty('--u');
@@ -3565,6 +4205,8 @@ function route(keep){
  else if((m=h.match(/^topic-(\d+)-(\d+)$/))){show('topic');renderTopic(+m[1],+m[2]);if(!keep)window.scrollTo({top:0})}
  else if(h==='topics'){show('topics');activePlayer=null;renderTopics()}
  else if(h==='today'){show('today');renderToday()}
+ else if(h==='bank'){show('bank');activePlayer=null;renderBank()}
+ else if((m=h.match(/^test-(\d+)$/))){show('test');activePlayer=null;renderTest(+m[1])}
  else if(h==='notes'){show('notes');activePlayer=null;renderNotes()}
  else if(h==='history'){show('history');activePlayer=null;renderHistory()}
  else if((m=h.match(/^toolkit(?:-(\w+))?$/))){show('toolkit');renderToolkit(m[1]||tkTab)}

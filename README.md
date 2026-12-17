@@ -23,6 +23,23 @@ Open `index.html` in any browser. It needs no install and works offline (only th
   - large touch targets, and a layout that adapts to tablets
   - installable as an app and usable offline when served over HTTPS (for example on Vercel)
 
+**Question bank**
+- **15 hard tests, 360 original questions** at about Cambridge B2–C1 level. Tests 1–12 each cover one unit, and Tests 13–15 are mixed final exams. Together they cover all 83 topics.
+- **Every test has 3 parts of 8 questions**: A · choose the correct answer, B · find the error, C · rewrite the sentence with a key word.
+- **Optional settings**: a 25-minute exam timer, and "How sure are you?" ratings on each answer.
+- **Results**:
+  - your score, each part's score and your time
+  - topics to review, linked to their pages
+  - **sure but wrong** (blind spots) and **not sure but right** (hidden strengths)
+  - a full answer review with explanations
+  - "Retry only the ones I missed"
+
+**Motivation, based on learning research**
+- **Daily challenge**: one hard question a day from the bank, with its own streak.
+- **Energy check-in**: tell the Today page how you feel (low, OK or great) and it suggests a session that fits.
+- **Badges**: 10 milestones, such as a 7-day streak, 100% on a practice set, or all 15 tests finished.
+- **Explain it in your own words**: a button in each topic's notes that adds a short self-explanation template.
+
 **Material**
 - **Practice worksheets**: 495 original exercises covering all 83 topics, in the formats the book uses: choose the answer, complete the sentence, find the mistake, rewrite with a key word, and word formation. Answers are checked instantly with explanations. Checking ignores capitals and punctuation and accepts contractions like *don't* / *do not*. Best scores are saved, mistakes appear in **History → Exercise misses**, and each set points to the book pages for that unit's own exercises. Open them from a topic's **Practice** tab or a unit's **Practice** tab.
 - **An example sentence on every flashcard**: grammar cards, phrasal verbs, prepositions, irregular verbs and words often confused.
@@ -67,6 +84,8 @@ Progress lives in the browser's `localStorage` under the key `gw4-route-v1`. Not
 | `notes["unit-section"]` | your notes for each topic |
 | `hl["unit-section-rule-d/e"]` | highlights: text `t` and colour `c` (`y`, `g`, `p`) |
 | `goal`, `fs` | daily goal and text size |
+| `tbest`, `tlog` | best score and attempts for each test |
+| `dc`, `mood`, `badges`, `bankOpt` | daily challenge results, energy check-ins, earned badges, test settings |
 | `xbest`, `xmiss` | best practice score per topic, and how often each exercise was missed |
 
 ## Editing
@@ -79,6 +98,7 @@ The source is in `src/`:
 - `src/cards.js`: key flashcards for each unit as `[question, answer, example, section index]`.
 - `src/topics.js`: extra search words for each topic.
 - `src/ex1.js`–`src/ex3.js`: practice exercises, keyed by `"unit-section"`. Formats: `c` choose, `g` gap, `f` find the mistake, `t` rewrite with a key word, `w` word formation.
+- `src/tests1.js`–`src/tests3.js`: the question bank (15 tests × 3 parts × 8 questions). Same item formats as the practice sets, plus a topic key at the end.
 - `src/examples.js`: example sentences for phrasal verbs, prepositions and irregular verbs.
 - `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg`: installable app and offline support.
 - `vercel.json`: hosting settings for Vercel.

@@ -8,10 +8,10 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 
 /* ---------- saved progress (this browser only) ---------- */
 const KEY='gw4-route-v1';
-let S={known:{},best:{},last:1,verbs:0,hist:{},qmiss:{},vmiss:{},days:{},log:[],srs:{},notes:{},hl:{},goal:20,fs:1,xbest:{},xmiss:{}};
+let S={known:{},best:{},last:1,verbs:0,hist:{},qmiss:{},vmiss:{},days:{},log:[],srs:{},notes:{},hl:{},goal:20,fs:1,xbest:{},xmiss:{},tbest:{},tlog:{},dc:{},mood:{},badges:{},bankOpt:{timer:0,conf:1}};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S={...S,...r}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-['hist','qmiss','vmiss','days','srs','notes','hl','xbest','xmiss'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});if(!S.goal)S.goal=20;if(!S.fs)S.fs=1;if(!Array.isArray(S.log))S.log=[];
+['hist','qmiss','vmiss','days','srs','notes','hl','xbest','xmiss','tbest','tlog','dc','mood','badges'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});if(!S.goal)S.goal=20;if(!S.fs)S.fs=1;if(!Array.isArray(S.log))S.log=[];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function logEv(type,id,ok,txt){S.days[today()]=(S.days[today()]||0)+1;S.log.unshift({t:Date.now(),type,id,ok:ok?1:0,txt});if(S.log.length>300)S.log.length=300}
 // one review of a flashcard: seen, right, wrong, forgotten (was learned, now wrong)
@@ -312,7 +312,7 @@ function renderHistory(){
  else if(hTab==='verbs')body=vm.length?`<p><a class="btn pri" href="#toolkit-verbs" id="gov">Drill missed verbs</a></p>`+vm.map(([v,n])=>{const r=IRREG.find(x=>x[0]===v)||[v,'',''];return `<div class="hrow" style="--c:#d5392a"><span class="dot"></span><div><b>${esc(r.join(' – '))}</b></div><span class="hn"><em class="bad">${n}✗</em></span></div>`}).join(''):empty('No missed verbs yet. Try the typing drill in the Toolkit.');
  else if(hTab==='ex'){const rows=Object.entries(S.xmiss).flatMap(([k,o])=>Object.entries(o).map(([i,n])=>({k,i:+i,n,x:((window.EX||{})[k]||[])[+i]}))).filter(r=>r.x).sort((a,b)=>b.n-a.n);
   body=rows.length?rows.map(r=>{const t=topicName(r.k);return `<div class="hrow" style="--c:${t.u.c}"><span class="dot"></span><div><b>${esc(r.x[0]==='t'?r.x[3]:r.x[1])}</b><small>Unit ${t.u.id} · ${esc(t.h)} · <a href="#topic-${r.k}" data-px="1">practise again</a></small></div><span class="hn"><em class="bad">${r.n}✗</em></span></div>`}).join(''):empty('No exercise mistakes recorded yet. Try the Practice tab on any topic.')}
- else if(hTab==='log')body=S.log.length?S.log.slice(0,60).map(l=>`<div class="hrow" style="--c:${l.ok?'var(--ok)':'var(--bad)'}"><span class="dot"></span><div><b>${esc(l.txt||l.id)}</b><small>${{card:'Flashcard',quiz:'Quiz',verb:'Verb drill',ex:'Exercise'}[l.type]||l.type} · ${l.ok?'right':'wrong'}</small></div><span class="hn"><small>${ago(l.t)}</small></span></div>`).join(''):empty('Your activity will appear here.');
+ else if(hTab==='log')body=S.log.length?S.log.slice(0,60).map(l=>`<div class="hrow" style="--c:${l.ok?'var(--ok)':'var(--bad)'}"><span class="dot"></span><div><b>${esc(l.txt||l.id)}</b><small>${{card:'Flashcard',quiz:'Quiz',verb:'Verb drill',ex:'Exercise',test:'Test',daily:'Daily challenge'}[l.type]||l.type} · ${l.ok?'right':'wrong'}</small></div><span class="hn"><small>${ago(l.t)}</small></span></div>`).join(''):empty('Your activity will appear here.');
  else body=`<p>Your history lives in this browser only. Copy it to keep a backup or move it to another device, then paste it back here.</p>
   <div class="fcnav" style="justify-content:flex-start"><button class="btn pri" id="hcopy">Copy my data</button><button class="btn" id="himp">Restore from pasted data</button><button class="btn bad" id="hreset">Reset all progress</button></div>
   <textarea id="hta" class="vin" rows="6" style="min-height:140px;padding:10px;font:13px/1.4 ui-monospace,monospace" aria-label="Backup data" placeholder="Paste a backup here, then press Restore"></textarea><p id="hmsg" role="status" class="muted"></p>`;
@@ -386,8 +386,131 @@ function Practice(host,key){
 }
 const exCount=k=>((window.EX||{})[k]||[]).length;
 
+/* ---------- question bank: 15 hard tests, 3 parts each (src/tests*.js) ---------- */
+const PARTS=['Part A · Choose the correct answer','Part B · Find the error','Part C · Rewrite the sentence'];
+const tItemOk=(x,v)=>{if(v==null||v==='')return false;const t=x[0];if(t==='c')return v===x[3];if(t==='f'){const sp=spanOf(x);return!!sp&&v>=sp[0]&&v<sp[1]}if(t==='t')return accepts(v,x[4]);if(t==='w')return accepts(v,x[3]);return false};
+const tAnswer=x=>({c:()=>x[2].split('|')[x[3]],f:()=>x[3]==='—'?`remove “${x[2]}”`:`“${x[2]}” → ${x[3].split('|')[0]}`,t:()=>x[4].split('|')[0],w:()=>x[3].split('|')[0]})[x[0]]();
+const tWhy=x=>x[x.length-2],tTopic=x=>x[x.length-1];
+const testColor=T=>T.units.length>1?'#5a4fcf':UNITS[T.units[0]-1].c;
+function renderBank(){
+ const o=S.bankOpt||{};const done=TESTS.filter(T=>S.tbest[T.id]!=null).length;
+ $('#bkbody').innerHTML=`<div class="bkopts"><p>${done} of ${TESTS.length} tests taken. Each test has 24 hard questions in three parts and takes about 25 minutes.</p>
+  <div class="row"><button class="btn" data-o="timer" aria-pressed="${!!o.timer}">${o.timer?'Exam timer: 25 min':'Exam timer: off'}</button><button class="btn" data-o="conf" aria-pressed="${!!o.conf}">${o.conf?'Ask how sure I am: on':'Ask how sure I am: off'}</button></div></div>
+  <div class="bkgrid">${TESTS.map(T=>{const b=S.tbest[T.id],n=(S.tlog[T.id]||[]).length;return `<a class="bkcard" href="#test-${T.id}" style="--c:${testColor(T)}"><span class="bkn">${T.id}</span><span><b>${esc(T.title)}</b><small>${T.units.length>1?'All units · mixed':'Unit '+T.units[0]} · 3 parts · 24 questions</small><small>${b!=null?`Best ${b}% · ${n} attempt${n>1?'s':''}`:'Not taken yet'}</small></span>${b!=null?`<span class="meter" aria-hidden="true"><b style="width:${b}%"></b></span>`:''}</a>`}).join('')}</div>`;
+ $$('#bkbody [data-o]').forEach(x=>x.onclick=()=>{S.bankOpt=S.bankOpt||{};S.bankOpt[x.dataset.o]=S.bankOpt[x.dataset.o]?0:1;save();renderBank()});
+}
+let TR=null;
+function renderTest(id){
+ const T=TESTS.find(t=>t.id===id);if(!T){location.hash='bank';return}
+ const host=$('#trbody');$('#v-test').style.setProperty('--u',testColor(T));
+ if(!TR||TR.id!==id||TR.done&&TR.restart){const o=S.bankOpt||{};TR={id,part:0,ans:T.parts.map(p=>p.map(()=>null)),conf:T.parts.map(p=>p.map(()=>null)),start:Date.now(),limit:o.timer?25*60:0,useConf:!!o.conf,done:false}}
+ $('#trhead').innerHTML=`<div class="wrap"><div><p style="margin:0 0 6px;opacity:.9"><a href="#bank" style="color:#fff">Question bank</a> · Test ${T.id}</p><h1>${esc(T.title)}</h1><p>${T.units.length>1?'Mixed: every unit':'Unit '+T.units[0]+': '+esc(UNITS[T.units[0]-1].title)} · 24 questions</p></div></div>`;
+ addPat($('#trhead'),id*17,.24);
+ if(TR.done){showResults(T);return}
+ const P=T.parts[TR.part],answered=TR.ans.flat().filter(v=>v!=null&&v!=='').length;
+ host.innerHTML=`<div class="trbar"><div class="seg" role="tablist" aria-label="Parts">${T.parts.map((_,i)=>`<button role="tab" aria-selected="${i===TR.part}" data-p="${i}">${'ABC'[i]}<span class="cnt">${TR.ans[i].filter(v=>v!=null&&v!=='').length}/8</span></button>`).join('')}</div><span class="trtime" id="trtime" aria-live="off"></span><span class="muted">${answered}/24 answered</span></div>
+  <h2 class="sec" style="font-size:22px;margin:18px 0 4px">${PARTS[TR.part]}</h2>
+  <ol class="wsl" start="${TR.part*8+1}" style="counter-reset:q ${TR.part*8}">${P.map((x,i)=>tItem(x,i)).join('')}</ol>
+  <div class="wsbar">${TR.part>0?'<button class="btn" id="trprev">← Previous part</button>':''}${TR.part<2?'<button class="btn pri" id="trnext">Next part →</button>':''}<button class="btn ${TR.part===2?'pri':''}" id="trfin">Finish test</button><span id="trmsg" role="status" class="muted"></span></div>`;
+ bindTest(T);tick();
+}
+function tItem(x,i){const v=TR.ans[TR.part][i],t=x[0];let body='';
+ const inp=w=>`<input class="wsin ${w?'wide':''}" data-i="${i}" aria-label="Answer" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v||'')}">`;
+ if(t==='c')body=`<p class="wsq">${blankHTML(x[1],'<span class="gap">'+(v!=null?esc(x[2].split('|')[v]):'_____')+'</span>')}</p><div class="wso" role="radiogroup">${x[2].split('|').map((o,j)=>`<button class="wsopt" role="radio" aria-checked="${v===j}" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`;
+ else if(t==='f')body=`<p class="wsq wstok">${x[1].split(' ').map((w,j)=>`<button class="tok" data-i="${i}" data-j="${j}" aria-pressed="${v===j}">${esc(w)}</button>`).join(' ')}</p>`;
+ else if(t==='t')body=`<p class="wsq">${esc(x[1])}</p><p class="wsq"><span class="kw">${esc(x[2])}</span> ${blankHTML(x[3],inp(1))}</p>`;
+ else body=`<p class="wsq">${blankHTML(x[1],inp(0))} <span class="kw">${esc(x[2])}</span></p>`;
+ const c=TR.conf[TR.part][i];
+ return `<li class="wsi">${body}${TR.useConf?`<div class="conf" role="group" aria-label="How sure are you?"><span>How sure?</span><button data-ci="${i}" data-cv="1" aria-pressed="${c===1}">Sure</button><button data-ci="${i}" data-cv="0" aria-pressed="${c===0}">Not sure</button></div>`:''}</li>`}
+function bindTest(T){const host=$('#trbody'),p=TR.part;
+ host.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{TR.part=+b.dataset.p;renderTest(T.id);window.scrollTo({top:0})});
+ host.querySelectorAll('.wsopt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j;TR.ans[p][i]=j;const li=b.closest('.wsi');li.querySelector('.gap').textContent=T.parts[p][i][2].split('|')[j];li.querySelectorAll('.wsopt').forEach(o=>o.setAttribute('aria-checked',o===b));upd()});
+ host.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{TR.ans[p][+b.dataset.i]=+b.dataset.j;b.parentElement.querySelectorAll('.tok').forEach(o=>o.setAttribute('aria-pressed',o===b));upd()});
+ host.querySelectorAll('.wsin').forEach(inp=>{inp.oninput=()=>{TR.ans[p][+inp.dataset.i]=inp.value;inp.style.width=Math.max(inp.classList.contains('wide')?14:7,inp.value.length+2)+'ch';upd()};inp.style.width=Math.max(inp.classList.contains('wide')?14:7,inp.value.length+2)+'ch'});
+ host.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{TR.conf[p][+b.dataset.ci]=+b.dataset.cv;b.parentElement.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+ const go=n=>{TR.part=n;renderTest(T.id);window.scrollTo({top:0})};
+ const pv=$('#trprev');if(pv)pv.onclick=()=>go(p-1);const nx=$('#trnext');if(nx)nx.onclick=()=>go(p+1);
+ let armed=false;$('#trfin').onclick=()=>{const left=24-TR.ans.flat().filter(v=>v!=null&&v!=='').length;if(left&&!armed){armed=true;$('#trmsg').textContent=`${left} question${left>1?'s are':' is'} unanswered. Press Finish again to submit anyway.`;return}finishTest(T)};
+ function upd(){const n=TR.ans[p].filter(v=>v!=null&&v!=='').length;const c=host.querySelector(`[data-p="${p}"] .cnt`);if(c)c.textContent=n+'/8'}
+}
+function tick(){clearInterval(TR&&TR.iv);if(!TR||TR.done)return;const draw=()=>{const el=$('#trtime');if(!el||!TR||TR.done){clearInterval(TR&&TR.iv);return}const s=Math.round((Date.now()-TR.start)/1000);
+ if(TR.limit){const left=Math.max(0,TR.limit-s);el.textContent='⏱ '+fmt(left)+' left';el.classList.toggle('low',left<120);if(!left){const T=TESTS.find(t=>t.id===TR.id);toast('Time is up — here are your results');finishTest(T)}}else el.textContent='⏱ '+fmt(s)};draw();TR.iv=setInterval(draw,1000)}
+function finishTest(T){clearInterval(TR.iv);TR.done=true;TR.dur=Math.round((Date.now()-TR.start)/1000);
+ let ok=0;T.parts.forEach((P,pi)=>P.forEach((x,i)=>{const r=tItemOk(x,TR.ans[pi][i]);if(r)ok++;logEv('test',`t${T.id}.${'ABC'[pi]}${i+1}`,r,x[0]==='t'?x[3]:x[1])}));
+ const pct=Math.round(ok/24*100);TR.score=[ok,pct];S.tbest[T.id]=Math.max(pct,S.tbest[T.id]||0);(S.tlog[T.id]=S.tlog[T.id]||[]).push({t:Date.now(),pct,dur:TR.dur});save();checkBadges();renderTest(T.id);window.scrollTo({top:0})}
+function showResults(T){const host=$('#trbody'),[ok,pct]=TR.score;
+ const rows=T.parts.flatMap((P,pi)=>P.map((x,i)=>({x,pi,i,v:TR.ans[pi][i],c:TR.conf[pi][i],r:tItemOk(x,TR.ans[pi][i])})));
+ const per=[0,1,2].map(pi=>rows.filter(r=>r.pi===pi&&r.r).length);
+ const blind=rows.filter(r=>r.c===1&&!r.r),hidden=rows.filter(r=>r.c===0&&r.r);
+ const tw={};rows.filter(r=>!r.r).forEach(r=>{const k=tTopic(r.x);tw[k]=(tw[k]||0)+1});
+ const band=pct>=90?['Outstanding','You handled C1-level traps with ease.']:pct>=75?['Strong','A few traps caught you. Check them below.']:pct>=60?['Getting there','The topics below are where the points are.']:['Keep building','Hard tests are meant to stretch you. Review the topics below, then try again.'];
+ host.innerHTML=`<div class="trres"><div class="trscore"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--u)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${2*Math.PI*50*pct/100} 999" transform="rotate(-90 60 60)"/></svg><div><h2>${ok} / 24 · ${pct}%</h2><p><b>${band[0]}.</b> ${band[1]}</p><p class="muted">Time ${fmt(TR.dur)} · Part A ${per[0]}/8 · Part B ${per[1]}/8 · Part C ${per[2]}/8 · Best ${S.tbest[T.id]}%</p></div></div>
+  ${TR.useConf&&(blind.length||hidden.length)?`<div class="calib"><div><b>${blind.length}</b> sure but wrong<small>Your blind spots — review these first. Mistakes you feel sure about are the ones that stick.</small></div><div><b>${hidden.length}</b> not sure but right<small>You know more than you think. Trust these.</small></div></div>`:''}
+  ${Object.keys(tw).length?`<h3>Topics to review</h3><div class="tchips">${Object.entries(tw).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{const t=topicName(k);return t?`<a class="tchip" href="#topic-${k}" style="--c:${t.u.c}"><b>${esc(t.h)}</b><small>Unit ${t.u.id} · ${n} wrong</small></a>`:''}).join('')}</div>`:'<p><b>Perfect score.</b> Nothing to review.</p>'}
+  <div class="row" style="margin:20px 0"><button class="btn pri" id="trrev">Review all answers</button>${ok<24?'<button class="btn" id="trretry">Retry only the ones I missed</button>':''}<button class="btn" id="trnew">Retake the test</button><a class="btn" href="#bank">All tests</a></div><div id="trreview"></div></div>`;
+ $('#trrev').onclick=()=>{$('#trreview').innerHTML=[0,1,2].map(pi=>`<h3>${PARTS[pi]}</h3><ol class="wsl" style="counter-reset:q ${pi*8}">${rows.filter(r=>r.pi===pi).map(r=>{const x=r.x;const yours=r.v==null||r.v===''?'(no answer)':x[0]==='c'?x[2].split('|')[r.v]:x[0]==='f'?`“${x[1].split(' ')[r.v]}”`:r.v;
+   return `<li class="wsi ${r.r?'ok':'no'}${r.c===1&&!r.r?' blind':''}"><p class="wsq">${esc(x[0]==='t'?x[1]+' → '+x[3]:x[1])}${x[0]==='t'||x[0]==='w'?` <span class="kw">${esc(x[2])}</span>`:''}</p><div class="wsfb"><b>${r.r?'Correct.':'Your answer: '+esc(yours)+' · Answer: '+esc(tAnswer(x))+'.'}</b> ${esc(tWhy(x))}${r.c===1&&!r.r?' <em class="bs">You were sure about this one.</em>':''}</div></li>`}).join('')}</ol>`).join('');$('#trrev').hidden=true};
+ const rt=$('#trretry');if(rt)rt.onclick=()=>{const miss=rows.filter(r=>!r.r);const box=$('#trreview');box.innerHTML=`<h3>Retry: ${miss.length} question${miss.length>1?'s':''}</h3><div id="trmini"></div>`;miniRetry($('#trmini'),miss.map(r=>r.x));box.scrollIntoView({behavior:calm()?'auto':'smooth'})};
+ $('#trnew').onclick=()=>{TR.restart=true;renderTest(T.id);window.scrollTo({top:0})};
+}
+function miniRetry(host,items){let st=items.map(()=>null),chk=false;
+ const draw=()=>{host.innerHTML=`<ol class="wsl">${items.map((x,i)=>{const v=st[i];let body;
+   if(x[0]==='c')body=`<p class="wsq">${blankHTML(x[1],'<span class="gap">'+(v!=null?esc(x[2].split('|')[v]):'_____')+'</span>')}</p><div class="wso">${x[2].split('|').map((o,j)=>`<button class="wsopt" aria-checked="${v===j}" data-i="${i}" data-j="${j}" ${chk?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+   else if(x[0]==='f')body=`<p class="wsq wstok">${x[1].split(' ').map((w,j)=>`<button class="tok" data-i="${i}" data-j="${j}" aria-pressed="${v===j}" ${chk?'disabled':''}>${esc(w)}</button>`).join(' ')}</p>`;
+   else body=`<p class="wsq">${esc(x[0]==='t'?x[1]:'')}</p><p class="wsq"><span class="kw">${esc(x[2])}</span> ${blankHTML(x[0]==='t'?x[3]:x[1],`<input class="wsin ${x[0]==='t'?'wide':''}" data-i="${i}" value="${esc(v||'')}" ${chk?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer">`)}</p>`;
+   const r=chk&&tItemOk(x,v);return `<li class="wsi ${chk?(r?'ok':'no'):''}">${body}${chk?`<div class="wsfb"><b>${r?'Correct.':'Answer: '+esc(tAnswer(x))+'.'}</b> ${esc(tWhy(x))}</div>`:''}</li>`}).join('')}</ol><div class="wsbar"><button class="btn pri" id="mchk">${chk?'Done':'Check'}</button><span id="mres" role="status"></span></div>`;
+  host.querySelectorAll('.wsopt').forEach(b=>b.onclick=()=>{st[+b.dataset.i]=+b.dataset.j;draw()});
+  host.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{st[+b.dataset.i]=+b.dataset.j;draw()});
+  host.querySelectorAll('.wsin').forEach(inp=>{inp.oninput=()=>{st[+inp.dataset.i]=inp.value}});
+  host.querySelector('#mchk').onclick=()=>{if(chk){host.innerHTML='<p><b>Nice.</b> Retrying straight away is one of the best ways to make a correction stick.</p>';return}chk=true;draw();const n=items.filter((x,i)=>tItemOk(x,st[i])).length;host.querySelector('#mres').textContent=`${n} / ${items.length} now correct`}};
+ draw()}
+
+/* ---------- daily challenge (one hard question a day from the bank) ---------- */
+const POOL=()=>TESTS.flatMap(T=>T.parts.flat());
+function dailyQ(){const d=new Date();const day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);const P=POOL();return P[(day*7919)%P.length]}
+function dcStreak(){let n=0;const d=new Date();for(let g=0;g<400;g++){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.dc[k]&&S.dc[k].ok)n++;else if(g>0||S.dc[k])break;d.setDate(d.getDate()-1)}return n}
+function dailyCard(){const x=dailyQ(),rec=S.dc[today()];
+ return `<section class="tdcard dc"><h3>Daily challenge</h3><p class="muted" style="font-size:14px">One hard question a day · ${dcStreak()} day streak</p><div id="dcq"></div></section>`}
+function bindDaily(){const box=$('#dcq');if(!box)return;const x=dailyQ(),rec=S.dc[today()];let v=rec?rec.v:null;
+ const draw=()=>{const done=!!S.dc[today()];let body;
+  if(x[0]==='c')body=`<p class="wsq">${blankHTML(x[1],'<span class="gap">'+(v!=null?esc(x[2].split('|')[v]):'_____')+'</span>')}</p><div class="wso">${x[2].split('|').map((o,j)=>`<button class="wsopt ${done&&j===x[3]?'y':done&&j===v?'n':''}" aria-checked="${v===j}" data-j="${j}" ${done?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+  else if(x[0]==='f')body=`<p class="wsl-lab">Tap the word that is wrong.</p><p class="wsq wstok">${x[1].split(' ').map((w,j)=>`<button class="tok" data-j="${j}" aria-pressed="${v===j}" ${done?'disabled':''}>${esc(w)}</button>`).join(' ')}</p>`;
+  else body=`${x[0]==='t'?`<p class="wsq">${esc(x[1])}</p>`:''}<p class="wsq"><span class="kw">${esc(x[2])}</span> ${blankHTML(x[0]==='t'?x[3]:x[1],`<input class="wsin wide" value="${esc(v||'')}" ${done?'disabled':''} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer">`)}</p>`;
+  box.innerHTML=body+(done?`<div class="wsfb"><b>${S.dc[today()].ok?'Correct! Come back tomorrow for a new one.':'Answer: '+esc(tAnswer(x))+'.'}</b> ${esc(tWhy(x))}</div>`:`<div class="row" style="margin-top:10px"><button class="btn pri" id="dcgo">Check</button></div>`);
+  box.querySelectorAll('.wsopt').forEach(b=>b.onclick=()=>{v=+b.dataset.j;draw()});box.querySelectorAll('.tok').forEach(b=>b.onclick=()=>{v=+b.dataset.j;draw()});
+  const inp=box.querySelector('.wsin');if(inp)inp.oninput=()=>{v=inp.value};
+  const g=box.querySelector('#dcgo');if(g)g.onclick=()=>{if(v==null||v===''){toast('Choose or type an answer first');return}const ok=tItemOk(x,v);S.dc[today()]={ok:ok?1:0,v};logEv('daily','dc',ok,x[0]==='t'?x[3]:x[1]);save();checkBadges();draw()}};
+ draw()}
+
+/* ---------- energy check-in: suggests a session that fits how you feel ---------- */
+function moodCard(){const m=S.mood[today()];const nt=nextTopic(),due=dueCards().length,nextTest=TESTS.find(T=>(S.tbest[T.id]||0)<75)||TESTS[0];
+ const tip={low:due?`Keep it light: review your ${due} due card${due>1?'s':''} for ten minutes. Short sessions still count.`:'Keep it light: flip through ten flashcards from a topic you like. Short sessions still count.',
+  ok:nt?`A steady session: read “${esc(nt.u.sections[nt.i].h)}”, then do its practice set.`:'A steady session: do a practice set from any topic.',
+  high:`You're ready for a stretch: take Test ${nextTest.id} (${esc(nextTest.title)}). Feeling challenged is a sign you're learning.`};
+ const act={low:due?'<button class="btn pri" id="mdgo" data-go="due">Review due cards</button>':'<a class="btn pri" href="#topics">Pick a topic</a>',ok:nt?`<a class="btn pri" href="#topic-${nt.u.id}-${nt.i}">Start reading</a>`:'<a class="btn pri" href="#topics">Pick a topic</a>',high:`<a class="btn pri" href="#test-${nextTest.id}">Start Test ${nextTest.id}</a>`};
+ return `<section class="tdcard mood"><h3>How's your energy today?</h3><div class="seg" role="group" aria-label="Energy">${[['low','Low'],['ok','OK'],['high','Great']].map(([k,l])=>`<button data-md="${k}" aria-pressed="${m===k}">${l}</button>`).join('')}</div>${m?`<p style="margin-top:12px">${tip[m]}</p><div class="row">${act[m]}</div>`:'<p class="muted" style="margin-top:10px;font-size:14px">Pick one and I\'ll suggest a session that fits.</p>'}</section>`}
+
+/* ---------- badges ---------- */
+const BADGES=[
+ ['first','First steps','Answer 10 questions',()=>Object.values(S.days).reduce((a,b)=>a+b,0),10],
+ ['cards','Card collector','Learn 100 cards',()=>Object.keys(S.known).length,100],
+ ['streak3','On a roll','Study 3 days in a row',()=>streakDays(),3],
+ ['streak7','Unstoppable','Study 7 days in a row',()=>streakDays(),7],
+ ['sharp','Sharp shooter','Score 100% on a practice set',()=>Object.values(S.xbest).filter(v=>v===100).length,1],
+ ['test1','Test taker','Finish any test',()=>Object.keys(S.tbest).length,1],
+ ['ace','High achiever','Score 90% or more on a test',()=>Object.values(S.tbest).filter(v=>v>=90).length,1],
+ ['tour','Grand tour','Finish all 15 tests',()=>Object.keys(S.tbest).length,15],
+ ['notes','Note taker','Save 5 notes or highlights',()=>Object.keys(S.notes).length+Object.values(S.hl).reduce((a,l)=>a+l.length,0),5],
+ ['daily','Daily devotee','Get 5 daily challenges right',()=>Object.values(S.dc).filter(d=>d.ok).length,5]
+];
+function streakDays(){let n=0;const d=new Date();for(let g=0;g<400;g++){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(S.days[k])n++;else if(g>0||k!==today())break;d.setDate(d.getDate()-1)}return n}
+function checkBadges(){let got=[];BADGES.forEach(([id,name,,f,goal])=>{if(!S.badges[id]&&f()>=goal){S.badges[id]=Date.now();got.push(name)}});if(got.length){save();toast('Badge earned: '+got.join(', '))}}
+function badgeRow(){return `<section class="tdcard badges"><h3>Badges <span class="cnt">${Object.keys(S.badges).length}/${BADGES.length}</span></h3><div class="bdg">${BADGES.map(([id,name,desc,f,goal])=>{const has=!!S.badges[id],p=Math.min(goal,f());return `<div class="bd ${has?'on':''}" title="${esc(desc)}"><span class="medal" aria-hidden="true">${name.split(' ').map(w=>w[0]).join('')}</span><b>${esc(name)}</b><small>${has?'Earned':esc(desc)+` · ${p}/${goal}`}</small></div>`}).join('')}</div></section>`}
+
+
 /* ---------- topics ---------- */
 const TOPICS=[];UNITS.forEach(u=>u.sections.forEach((s,i)=>TOPICS.push({u,i,h:s.h,words:((window.TOPIC_WORDS||{})[u.id+'|'+s.h]||'')+' '+s.h,href:`topic-${u.id}-${i}`})));
+TOPICS.push({u:null,h:'Question bank: 15 hard tests',words:'test tests exam exams question bank hard mock final',href:'bank'});
 (window.TOOL_TOPICS||[]).forEach(t=>TOPICS.push({u:null,h:t[0],words:t[1]+' '+t[0],href:t[2]}));
 function topicHits(q){const w=q.toLowerCase().split(/[\s/]+/).filter(Boolean);if(!w.length)return TOPICS;
  const tok=s=>s.toLowerCase().split(/[^a-z0-9'-]+/).filter(Boolean);
@@ -423,10 +546,11 @@ function renderTopic(uid,si){
 const topicName=k=>{const[u,s]=k.split('-').map(Number);const U=UNITS[u-1];return U&&U.sections[s]?{u:U,s,h:U.sections[s].h}:null};
 function hlOfTopic(uid,si){const p=`${uid}-${si}-`;return Object.entries(S.hl).filter(([k,v])=>k.startsWith(p)&&v.length).flatMap(([k,v])=>v.map((x,i)=>({k,i,...x})))}
 function notesPanel(uid,si){const box=$('#notes');if(!box)return;const key=uid+'-'+si,hs=hlOfTopic(uid,si);
- box.innerHTML=`<h3>My notes</h3><textarea id="nt" class="vin" rows="7" placeholder="Write anything: your own examples, things to ask your teacher, memory tricks…" aria-label="My notes for this topic">${esc(S.notes[key]||'')}</textarea><p class="nst muted" id="nst" role="status">${S.notes[key]?'Saved':'Notes save automatically'}</p>
+ box.innerHTML=`<h3>My notes</h3><textarea id="nt" class="vin" rows="7" placeholder="Write anything: your own examples, things to ask your teacher, memory tricks…" aria-label="My notes for this topic">${esc(S.notes[key]||'')}</textarea><button class="btn tb" id="teach">Explain it in your own words</button><p class="nst muted" id="nst" role="status">${S.notes[key]?'Saved':'Notes save automatically'}</p>
   <h3>Highlights <span class="cnt">${hs.length}</span></h3>${hs.length?hs.map(x=>`<div class="hli"><mark class="hl hl-${x.c}">${esc(x.t)}</mark><button class="x" data-k="${x.k}" data-i="${x.i}" aria-label="Remove highlight">×</button></div>`).join(''):'<p class="muted" style="font-size:14px">Select words in a rule to highlight them.</p>'}`;
  const ta=box.querySelector('#nt');let tm;ta.oninput=()=>{clearTimeout(tm);$('#nst').textContent='Saving…';tm=setTimeout(()=>{const v=ta.value.trim();if(v)S.notes[key]=ta.value;else delete S.notes[key];save();$('#nst').textContent=v?'Saved':'Notes save automatically'},400)};
  box.querySelectorAll('.x').forEach(b=>b.onclick=()=>{removeHL(b.dataset.k,+b.dataset.i)});
+ box.querySelector('#teach').onclick=()=>{const t='In my own words, the rule is: \nMy own example: \nA mistake I want to avoid: \n';ta.value=(ta.value.trim()?ta.value.replace(/\s*$/,'\n\n'):'')+t;ta.focus();ta.setSelectionRange(ta.value.indexOf('rule is: ',ta.value.length-t.length)+9,ta.value.indexOf('rule is: ',ta.value.length-t.length)+9);ta.oninput()};
 }
 function removeHL(k,i){const l=S.hl[k];if(!l)return;l.splice(i,1);if(!l.length)delete S.hl[k];save();rerender()}
 function rerender(){const y=window.scrollY;route(true);window.scrollTo(0,y)}
@@ -483,9 +607,13 @@ function renderToday(){
   <section class="tdcard"><h3>Review</h3><p>${due.length?`<b>${due.length}</b> card${due.length>1?'s are':' is'} due. Reviewing at the right time is what makes things stick.`:'Nothing is due. Cards you learn come back here after 1, 2, 4, 8… days.'}</p>${due.length?`<button class="btn pri" id="tddue">Review ${due.length} due card${due.length>1?'s':''}</button>`:''}${tr?`<p style="margin-top:10px"><a href="#history">${tr} card${tr>1?'s':''} you often get wrong</a></p>`:''}</section>
   <section class="tdcard"><h3>Learn next</h3>${nt?`<p><a href="#topic-${nt.u.id}-${nt.i}"><b>${esc(nt.u.sections[nt.i].h)}</b></a><br><span class="muted">Unit ${nt.u.id} · ${nt.left} new cards</span></p><div class="row"><a class="btn pri" href="#topic-${nt.u.id}-${nt.i}">Read the rules</a><button class="btn" id="tdnew">Learn ${Math.min(10,nt.left)} new cards</button></div>`:'<p>You have seen every card. Keep reviewing what is due.</p>'}${nt?`<p style="margin-top:10px"><a href="#topic-${nt.u.id}-${nt.i}" id="tdprac">Practise this topic (${exCount(nt.u.id+'-'+nt.i)} questions)</a></p>`:''}<p style="margin-top:6px"><a href="#review">Mixed review across units</a></p></section>
   <section class="tdcard"><h3>Focus timer</h3><div class="timer"><span id="tmv" aria-live="off">${fmt(timer.left)}</span><small id="tmm">${timer.mode}</small></div><div class="row"><button class="btn pri" id="tmgo">${timer.run?'Pause':'Start'}</button><button class="btn" id="tmrs">Reset</button><div class="seg" role="group" aria-label="Timer length">${[[25,'25 min'],[15,'15 min'],[5,'Break']].map(([m,l])=>`<button data-tm="${m}" aria-pressed="${timer.len===m*60}">${l}</button>`).join('')}</div></div></section>
+  ${moodCard()}
+  ${dailyCard()}
+  ${badgeRow()}
   <details class="tdcard set"><summary>Settings</summary><p>Daily goal (answers)</p><div class="seg" role="group">${[10,20,40,60].map(g=>`<button data-goal="${g}" aria-pressed="${S.goal===g}">${g}</button>`).join('')}</div><p>Text size</p><div class="seg" role="group">${[[1,'Normal'],[1.12,'Large'],[1.25,'Larger']].map(([v,l])=>`<button data-fs="${v}" aria-pressed="${S.fs===v}">${l}</button>`).join('')}</div><p class="muted" style="font-size:14px">Backup and reset are in <a href="#history">History</a>.</p></details>
  </div>`;
  const tp=$('#tdprac');if(tp)tp.onclick=()=>{tpTab='practice'};
+ bindDaily();checkBadges();$$('#tdbody [data-md]').forEach(x=>x.onclick=()=>{S.mood[today()]=x.dataset.md;save();renderToday()});const mg=$('#mdgo');if(mg)mg.onclick=()=>{tdSession='due';renderToday()};
  const dd=$('#tddue');if(dd)dd.onclick=()=>{tdSession='due';renderToday()};
  const tn=$('#tdnew');if(tn)tn.onclick=()=>{const ids=deck(nt.u).filter(c=>c.s===nt.i&&!S.hist[c.id]).slice(0,10).map(c=>c.id);tdSession={ids,seen:new Set()};renderToday()};
  $$('#tdbody [data-goal]').forEach(x=>x.onclick=()=>{S.goal=+x.dataset.goal;save();renderToday()});
@@ -523,7 +651,7 @@ function renderSearch(q){
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>1){show('search');renderSearch(v)}else if(!v)route()},180)});
 
 /* ---------- routing ---------- */
-function show(v){hideBar&&hideBar();const grp={topic:'topics',unit:'home',review:'today',history:'today'}[v]||v;$$('.bnav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.n===grp));$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.n===v||(v==='unit'&&false)))}
+function show(v){hideBar&&hideBar();const grp={topic:'topics',unit:'topics',review:'today',history:'today',test:'bank',home:'today'}[v]||v;$$('.bnav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.n===grp));$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);$$('.nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.n===v||(v==='unit'&&false)))}
 function route(keep){
  const h=location.hash.slice(1)||'home';let m;
  document.documentElement.style.removeProperty('--u');
@@ -532,6 +660,8 @@ function route(keep){
  else if((m=h.match(/^topic-(\d+)-(\d+)$/))){show('topic');renderTopic(+m[1],+m[2]);if(!keep)window.scrollTo({top:0})}
  else if(h==='topics'){show('topics');activePlayer=null;renderTopics()}
  else if(h==='today'){show('today');renderToday()}
+ else if(h==='bank'){show('bank');activePlayer=null;renderBank()}
+ else if((m=h.match(/^test-(\d+)$/))){show('test');activePlayer=null;renderTest(+m[1])}
  else if(h==='notes'){show('notes');activePlayer=null;renderNotes()}
  else if(h==='history'){show('history');activePlayer=null;renderHistory()}
  else if((m=h.match(/^toolkit(?:-(\w+))?$/))){show('toolkit');renderToolkit(m[1]||tkTab)}
